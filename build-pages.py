@@ -1,27 +1,40 @@
-"""Builds index.html (the GitHub Pages copy) from guest-list-site/."""
-import json,pathlib
-d=pathlib.Path(__file__).parent;s=d/'guest-list-site'
+"""Builds index.html (the GitHub Pages copy) from guest-list-site/. Usage: build-pages.py [script web app URL]"""
+import json,pathlib,sys
+d=pathlib.Path(__file__).parent;s=d/'guest-list-site';u=s/'sheet-url.txt'
+if len(sys.argv)>1:u.write_text(sys.argv[1].strip()+'\n')
+url=u.read_text().strip()
 page=(s/'index.html').read_text()
-seed=json.dumps(json.loads((s/'guests.json').read_text()),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
 def sub(old,new):
     global page
     assert page.count(old)==1,old
     page=page.replace(old,new)
 sub('<meta name="viewport"','<meta name="robots" content="noindex,nofollow">\n<meta name="viewport"')
-sub('</style>','''.send{margin-top:16px;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
-.send p{margin:0;flex:1 1 220px;font-size:15px}
-.send button{border:1.5px solid #ffffff8c;background:none;border-radius:12px;min-height:46px;padding:0 16px;font-weight:600;transition:background .25s,color .25s}
-.send button:hover{background:var(--cream);color:#1b2a23}
+sub('</style>','''body:has(#gate:not([hidden])) :is(.tally,.hero figure,.bar,.end){display:none}
+.hero .card{margin-top:24px}
+.tally+.card,.tally~#add{margin-top:0!important}
+#sync{font-size:14px;opacity:.85;margin:12px 0 0;min-height:21px}
+.left{margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.left p{margin:0;flex:1 1 220px;font-size:15px}
+.left button{border:1.5px solid #ffffff8c;background:none;border-radius:12px;min-height:46px;padding:0 16px;font-weight:600}
+#g-pass{width:100%;height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);padding:0 14px;font-size:16px}
+#gw{color:light-dark(#a3290f,#ffb39e);font-weight:500}
 </style>''')
+sub('    <form class="card" id="add" autocomplete="off">','''    <form class="card" id="gate" hidden>
+      <h2>Open the guest list</h2>
+      <label for="g-pass">Passcode</label>
+      <input type="password" id="g-pass" autocomplete="current-password" autocapitalize="none">
+      <p class="note">You only enter this once on each device.</p>
+      <p class="note" id="gw" role="alert"></p>
+      <button class="go" id="gb">Open the list</button>
+    </form>
+    <form class="card" id="add" autocomplete="off" hidden>''')
 sub('''      </fieldset>
     </form>''','''      </fieldset>
     </form>
-    <div class="send"><p>Changes save on this device only. Send a link so the other person gets them.</p><button type="button" id="send">Copy link with our changes</button></div>''')
-sub('<script>\n{\nconst $=','<script>\nconst SEED='+seed+';\n'+(s/'pages-store.js').read_text()+'</script>\n<script>\n{\nconst $=')
-sub("    draw()\n  },()=>{","    draw();if(!opened){opened=true;try{const undo=guestLink.open();if(undo)say('Added the changes from this link',undo)}catch{say('That link is incomplete. Ask for it again.')}}\n  },()=>{")
-sub("(async()=>{\n  const slow","""$('send').onclick=async()=>{try{await navigator.clipboard.writeText(guestLink.make());say('Link copied. Paste it in a message.')}catch{say('Copying is blocked in this browser.')}};
-addEventListener('hashchange',()=>location.reload());
-let opened=false;
-(async()=>{
-  const slow""")
+    <p id="sync" role="status"></p>
+    <div class="left" id="left" hidden><p id="lt"></p><button type="button" id="ly">Add them</button><button type="button" id="ln">Discard</button></div>''')
+sub('Loading the guest list…','The guest list opens with your passcode.')
+sub('The list is taking longer than usual. Check your connection, and it will appear here.','The guest list opens with your passcode.')
+sub('You may need edit access, or a better connection.','Check your connection and try again.')
+sub('<script>\n{\nconst $=','<script>\nconst SHEET_URL='+json.dumps(url)+';\n'+(s/'pages-store.js').read_text()+'</script>\n<script>\n{\nconst $=')
 (d/'index.html').write_text(page)

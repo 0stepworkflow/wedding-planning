@@ -2,7 +2,8 @@
 
 Our guest list site: https://0stepworkflow.github.io/wedding-planning/
 
-- **Pushing `main` publishes the site.** The page and the guest names in it are public to anyone with the link.
-- `index.html` is built. Edit `guest-list-site/`, then run `python3 build-pages.py`.
-- `guest-list-site/guests.json` is the starting list. Edits made on the site stay on that device until they're sent with "Copy link with our changes" or added to `guests.json`.
-- `guest-list-site/index.html` on its own is also the source of the Claude artifact version, which has its own saved list. The two don't sync.
+- **Pushing `main` publishes the site.** `index.html` is built: edit `guest-list-site/`, then run `python3 build-pages.py`.
+- The guest list lives in a private Google Sheet, "Wedding guest list". The page reads and saves it through the Sheet's script and asks for a passcode once per device.
+- `guest-list-sheet/Code.gs` is a copy of that script. **The real passcode is only in the Sheet's Apps Script editor. Never put it in this public repo.**
+- After changing the script, paste it into Apps Script, set the passcode, then Deploy > Manage deployments > Edit > New version. That keeps the same URL.
+- `guest-list-site/index.html` on its own is also the source of the older Claude artifact version, which has a separate list.

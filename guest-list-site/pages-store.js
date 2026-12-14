@@ -1,28 +1,61 @@
-/* Storage for the GitHub Pages copy: starts from guests.json, keeps edits on this device,
-   and can pack those edits into a link. Edits are stored as differences from guests.json. */
+/* Storage for the GitHub Pages copy: a shared Google Sheet, reached through its script (guest-list-sheet/Code.gs).
+   Edits show at once, go out in batches one request at a time, and the list is re-read every few seconds. */
 {
-  const KEY='wedding-guest-list',subs=[];
-  let diff=new Map();
-  const read=t=>{const m=new Map();const o=JSON.parse(t);if(!o||typeof o!=='object')throw 0;for(const[k,v]of Object.entries(o))if(v===null||typeof v==='object')m.set(k,v);return m};
-  const load=()=>{try{diff=read(localStorage.getItem(KEY)||'{}')}catch{diff=new Map()}};
-  load();
-  const now=()=>{const m=new Map(Object.entries(SEED));for(const[k,v]of diff)v?m.set(k,v):m.delete(k);return m};
-  const snap=()=>({metadata:{fromCache:false},docs:[...now()].map(([id,v])=>({id,data:()=>v}))});
-  const tell=()=>subs.forEach(f=>f(snap()));
-  const keep=next=>{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(next)));diff=next;tell()};
-  const put=(id,v)=>{load();const n=new Map(diff);n.set(id,v);keep(n)};
-  addEventListener('storage',e=>{if(e.key===KEY){load();tell()}});
-  const doc=p=>{const id=p.split('/')[1];return{set:async v=>put(id,v),delete:async()=>put(id,null),
-    update:async v=>{load();const old=now().get(id);if(!old)throw{code:'invalid_argument'};put(id,{...old,...v})}}};
-  window.claude={use:async()=>({doc,collection:()=>({limit:()=>({onSnapshot:f=>{subs.push(f);f(snap())}})})})};
-  window.guestLink={
-    make(){const b=new TextEncoder().encode(JSON.stringify(Object.fromEntries(diff)));
-      return location.href.split('#')[0]+'#c='+btoa(Array.from(b,c=>String.fromCharCode(c)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
-    /* adds the link's edits to this device's; returns an undo, or null when there is nothing new */
-    open(){const m=location.hash.match(/^#c=([\w-]+)$/);if(!m)return null;
-      history.replaceState(null,'',location.pathname+location.search);
-      const add=read(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
-      const before=diff,next=new Map([...diff,...add]);
-      if(JSON.stringify([...next])===JSON.stringify([...before]))return null;
-      keep(next);return()=>keep(before)}};
+  const PASS='wedding-passcode',OLD='wedding-guest-list',EVERY=5000;
+  let server=null,queue=[],sending=[],busy=false,sends=0,pass=localStorage.getItem(PASS)||'',timer=0;
+  const subs=[],$=i=>document.getElementById(i);
+  const put=(m,op)=>{if(op.type==='delete')m.delete(op.id);else if(op.type==='set')m.set(op.id,op.value);else if(m.has(op.id))m.set(op.id,{...m.get(op.id),...op.value})};
+  const view=()=>{const m=new Map(server);for(const op of[...sending,...queue])put(m,op);return m};
+  let last='';
+  const tell=()=>{if(!server)return;const m=view(),sig=JSON.stringify([...m]);if(sig===last)return;last=sig;
+    const s={metadata:{fromCache:false},docs:[...m].map(([id,v])=>({id,data:()=>v}))};subs.forEach(f=>f(s))};
+  const status=t=>{$('sync').textContent=t};
+  async function call(ops,code=pass){
+    const r=await fetch(SHEET_URL,{method:'POST',body:JSON.stringify({passcode:code,ops}),signal:AbortSignal.timeout(40000)});
+    if(!r.ok)throw{code:'unavailable'};
+    const j=await r.json();if(j.error||!j.guests)throw{code:j.error||'unavailable'};
+    return new Map(Object.entries(j.guests))}
+  /* the same rule as everywhere else: a lost passcode sends you back to the passcode form */
+  const refused=e=>{if(e.code==='wrong_passcode'){lock('The passcode has changed. Enter the new one.');return true}};
+  async function flush(){
+    if(busy||!queue.length)return;busy=true;sending=queue;queue=[];sends++;status('Saving…');
+    const mine=sending;
+    try{const got=await call(mine.map(({id,type,value})=>({id,type,value})));server=got;sending=[];mine.forEach(o=>o.ok());status('Saved for both of you')}
+    catch(e){sending=[];mine.forEach(o=>o.no(e));status('Not saved. Check your connection.');refused(e)}
+    busy=false;tell();if(queue.length)flush()}
+  const send=(id,type,value)=>new Promise((ok,no)=>{queue.push({id,type,value,ok,no});tell();setTimeout(flush,60)});
+  async function poll(){
+    clearTimeout(timer);
+    if(pass&&server&&!document.hidden&&!busy&&!queue.length){
+      const n=sends;
+      try{const got=await call([]);if(n===sends&&!busy&&!queue.length){server=got;tell();status('Saved for both of you')}}
+      catch(e){if(!refused(e)&&n===sends)status('Offline. Showing the last list that loaded.')}}
+    clearTimeout(timer);timer=setTimeout(poll,EVERY)}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+  addEventListener('beforeunload',e=>{if(queue.length||sending.length)e.preventDefault()});
+
+  const SAY={wrong_passcode:'That passcode didn’t work. Try again.',no_passcode_set:'The Sheet’s script still needs its passcode set.'};
+  function lock(why){pass='';localStorage.removeItem(PASS);$('gate').hidden=false;$('add').hidden=true;$('gw').textContent=why||'';$('g-pass').focus()}
+  async function unlock(code,typed){
+    $('gb').disabled=true;$('gb').textContent='Opening…';$('gw').textContent='';
+    try{server=await call([],code);pass=code;localStorage.setItem(PASS,code);$('gate').hidden=true;$('add').hidden=false;status('Saved for both of you');tell();leftover();poll();if(typed)$('f-name').focus({preventScroll:true})}
+    catch(e){if(e.code==='wrong_passcode')lock(SAY[e.code]);else{$('gate').hidden=false;$('add').hidden=true;$('g-pass').value=code;$('gw').textContent=SAY[e.code]||'Couldn’t reach the list. Check your connection and try again.'}}
+    $('gb').disabled=false;$('gb').textContent='Open the list'}
+
+  /* edits made before the list was shared: kept on this device, or carried in an old changes link */
+  function leftover(){
+    let old={};
+    try{old=JSON.parse(localStorage.getItem(OLD)||'{}')||{}}catch{}
+    const m=location.hash.match(/^#c=([\w-]+)$/);
+    if(m)try{Object.assign(old,JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))))}catch{}
+    const n=Object.keys(old).length;if(!n)return;
+    $('left').hidden=false;$('lt').textContent=`This device has ${n} earlier ${n===1?'change that isn’t':'changes that aren’t'} in the shared list yet.`;
+    const done=()=>{localStorage.removeItem(OLD);history.replaceState(null,'',location.pathname+location.search);$('left').hidden=true};
+    $('ly').onclick=async()=>{$('ly').disabled=true;try{await Promise.all(Object.entries(old).map(([id,v])=>v?send(id,'set',v):send(id,'delete')));done()}catch{}$('ly').disabled=false};
+    $('ln').onclick=done}
+
+  const doc=p=>{const id=p.split('/')[1];return{set:v=>send(id,'set',v),update:v=>send(id,'update',v),delete:()=>send(id,'delete')}};
+  window.claude={use:async()=>({doc,collection:()=>({limit:()=>({onSnapshot:f=>{subs.push(f);last='';tell()}})})})};
+  $('gate').onsubmit=e=>{e.preventDefault();const c=$('g-pass').value.trim();if(c)unlock(c,true);else $('gw').textContent='Type the passcode first.'};
+  if(pass)unlock(pass);else $('gate').hidden=false;
 }
