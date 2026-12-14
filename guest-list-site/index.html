@@ -3,25 +3,24 @@
 <head>
 <meta charset="utf-8">
 <title>Our guest list</title>
-<meta name="claude:search" content="A wedding guest list website for a couple. Type names into a form at the top, then click any guest to invite or uninvite them while the guest and seat totals update and save for everyone with access. Shown as a garden reception from above, with a chair for every guest in lilac or sky blue. Also known as a wedding guest tracker, invite list or headcount planner.">
+<meta name="claude:search" content="A wedding guest list website for a couple. Type names into a form at the top, then click any guest to invite or uninvite them while the guest and seat totals update and save for everyone with access. Shown as a garden reception from above, with a chair for every guest in hydrangea blue or white. Also known as a wedding guest tracker, invite list or headcount planner.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gloock&display=swap">
 <style>
-:root{color-scheme:light dark;
---lawn:light-dark(#2d5f48,#163428);--lawn2:light-dark(#316650,#1a3b2e);--cream:#f7fbf4;
---paper:light-dark(#fff,#1b2420);--ink:light-dark(#1b2a23,#edf3ee);--soft:light-dark(#55655c,#a9b8af);--line:light-dark(#cfd8d2,#3a4841);
+:root{color-scheme:light;
+--lawn:#cfe2fa;--lawn2:#d8e8fc;--cream:#2b3c60;
+--paper:#fff;--ink:#2b3c60;--soft:#55658a;--line:#c3d2e8;
 --gold:#ffc845;--goldink:#2c2000;
---lf:light-dark(#efe7fd,#241b3a);--l:light-dark(#c7aff6,#8a68d6);--li:light-dark(#2d1a57,#fff);
---cf:light-dark(#e2effd,#13273d);--c:light-dark(#9ccafa,#2f78c4);--ci:light-dark(#0c2c4e,#fff);
+--lf:#edf4fd;--l:#9cbeec;--li:#22304f;
+--cf:#fffdf6;--c:#ffe7a8;--ci:#22304f;
 --spring:cubic-bezier(.3,1.6,.5,1)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 main :focus-visible,dialog :focus-visible,.card :focus-visible{outline-color:var(--ink)}
 
 .hero{background:repeating-linear-gradient(102deg,var(--lawn) 0 90px,var(--lawn2) 90px 180px);color:var(--cream);padding:clamp(24px,4vw,56px) max(5vw,16px)}
@@ -37,11 +36,11 @@ figcaption{text-align:center;font-size:14px;opacity:.85;margin-top:8px}
 .tb{transform-box:fill-box;transform-origin:center;animation:set .7s var(--spring) backwards}
 @keyframes set{from{transform:scale(.4);opacity:0}}
 .seat{transform-box:fill-box;transform-origin:center;transition:transform .4s var(--spring),fill .3s,fill-opacity .3s,stroke .3s;stroke:#0000;stroke-width:2}
-.seat.L{fill:#c7aff6}.seat.C{fill:#9ccafa}
-.seat.off{fill-opacity:0;stroke:#ffffff80;transform:scale(.72)}
-.seat.hi{transform:scale(1.6);stroke:var(--gold);fill-opacity:1}
+.seat.L{fill:#7fa6dc}.seat.C{fill:#fff}
+.seat.off{fill-opacity:0;stroke:#2b3c6080;transform:scale(.72)}
+.seat.hi{transform:scale(1.6);stroke:var(--ink);fill-opacity:1}
 
-.card{background:var(--paper);color:var(--ink);border-radius:20px;padding:20px;box-shadow:0 18px 40px #0003}
+.card{background:var(--paper);color:var(--ink);border-radius:20px;padding:20px;box-shadow:0 14px 34px #2b3c6026}
 .card h2{font-size:24px;margin-bottom:14px}
 fieldset{border:0;padding:0;margin:0}
 label,legend{font-weight:600;font-size:14px;display:block;margin-bottom:5px;padding:0}
@@ -57,7 +56,7 @@ input:hover,select:hover{border-color:var(--soft)}
 .seg label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:-3px}
 #newwrap{margin-top:14px}
 .note{font-size:14px;color:var(--soft);margin:6px 0 0}
-#warn{color:light-dark(#a3290f,#ffb39e);font-weight:500}
+#warn{color:#a3290f;font-weight:500}
 .go{width:100%;min-height:50px;margin-top:16px;border:0;border-radius:12px;background:var(--gold);color:var(--goldink);font-weight:700;transition:transform .25s var(--spring),box-shadow .25s}
 .go:hover{transform:translateY(-2px);box-shadow:0 8px 18px #0003}.go:active{transform:scale(.98)}
 :disabled{opacity:.6;cursor:default}
@@ -79,7 +78,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .grp{margin-top:26px}
 .gh{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
 .gh h3{font-size:16px;font-weight:600;margin:0;line-height:1.3}
-.gh span{color:var(--soft);font-size:14px;white-space:nowrap}
+.gh span{color:var(--soft);font-size:14px;white-space:nowrap;flex:none}
 .gh button{margin-left:auto;flex:none;border:0;background:none;font-size:14px;font-weight:600;padding:8px 0;min-height:36px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
 .gh button:hover{text-decoration-color:currentColor}
 ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
@@ -113,21 +112,21 @@ ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .end>div{max-width:1240px;margin:auto}
 .end h2{font-size:clamp(28px,3.4vw,40px)}
 .end ul{margin:20px 0 28px}
-.end li button{min-height:46px;border-radius:14px;border:1.5px solid #ffffff73;background:none;padding:6px 14px;text-align:left;line-height:1.25;transition:background .25s,color .25s}
-.end li button:hover{background:var(--cream);color:#1b2a23}
+.end li button{min-height:46px;border-radius:14px;border:1.5px solid #2b3c6073;background:none;padding:6px 14px;text-align:left;line-height:1.25;transition:background .25s,color .25s}
+.end li button:hover{background:#fff}
 .end small{display:block;font-size:13px;opacity:.85}
 #copy{border:0;border-radius:12px;background:var(--gold);color:var(--goldink);font-weight:700;min-height:48px;padding:0 20px}
 
 dialog{border:0;border-radius:20px;padding:24px;width:min(440px,calc(100vw - 32px));background:var(--paper);color:var(--ink);box-shadow:0 30px 80px #0007}
 dialog[open]{animation:arrive .4s var(--spring)}
-dialog::backdrop{background:#0b1a13a6}
+dialog::backdrop{background:#2b3c6080}
 dialog h2{font-size:26px;margin-bottom:16px}
 dialog form>div{margin-bottom:14px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0!important}
 .acts button{min-height:46px;border-radius:12px;padding:0 18px;font-weight:600;border:1.5px solid var(--line);background:none}
 .acts .save{background:var(--gold);color:var(--goldink);border-color:var(--gold)}
-.acts .del{margin-left:auto;border-color:#0000;padding:0 4px;color:light-dark(#a3290f,#ffb39e)}
-#toast{position:fixed;left:50%;bottom:22px;translate:-50% 0;z-index:9;display:flex;align-items:center;gap:14px;background:#14211b;color:#fff;border-radius:14px;padding:8px 10px 8px 18px;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 12px 36px #0006;transition:transform .4s var(--spring),opacity .25s,visibility .25s}
+.acts .del{margin-left:auto;border-color:#0000;padding:0 4px;color:#a3290f}
+#toast{position:fixed;left:50%;bottom:22px;translate:-50% 0;z-index:9;display:flex;align-items:center;gap:14px;background:#2b3c60;color:#fff;border-radius:14px;padding:8px 10px 8px 18px;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 12px 36px #0006;transition:transform .4s var(--spring),opacity .25s,visibility .25s}
 #toast.out{transform:translateY(90px);opacity:0;visibility:hidden}
 #toast span{padding:8px 0}
 #undo{border:0;background:var(--gold);color:var(--goldink);font-weight:700;border-radius:9px;min-height:40px;padding:0 14px}
@@ -245,16 +244,16 @@ function garden(){
   const key=guests.map(g=>g.id+g.side).join();
   if(key!==seatKey){
     seatKey=key;const n=Math.ceil(guests.length/10),kids=[];
-    const flower=(x,y)=>[0,1,2,3,4].map(i=>sv('circle',{cx:x+7*Math.cos(i*1.257),cy:y+7*Math.sin(i*1.257),r:5.5,fill:'#ffc845'})).concat(sv('circle',{cx:x,cy:y,r:4.5,fill:'#fff3cf'}));
-    kids.push(sv('g',{class:'tb'},[sv('rect',{x:254,y:36,width:124,height:44,rx:14,fill:'#0003'}),sv('circle',{cx:283,cy:20,r:12,fill:'#c7aff6'}),sv('circle',{cx:337,cy:20,r:12,fill:'#9ccafa'}),sv('rect',{x:248,y:30,width:124,height:44,rx:14,fill:'#fff'}),...flower(310,52)]));
+    const flower=(x,y)=>[0,1,2,3,4].map(i=>sv('circle',{cx:x+7*Math.cos(i*1.257),cy:y+7*Math.sin(i*1.257),r:5.5,fill:'#ffc845'})).concat(sv('circle',{cx:x,cy:y,r:4.5,fill:'#fff'}));
+    kids.push(sv('g',{class:'tb'},[sv('rect',{x:254,y:36,width:124,height:44,rx:14,fill:'#2b3c601f'}),sv('circle',{cx:283,cy:20,r:12,fill:'#7fa6dc'}),sv('circle',{cx:337,cy:20,r:12,fill:'#fff'}),sv('rect',{x:248,y:30,width:124,height:44,rx:14,fill:'#fff'}),...flower(310,52)]));
     let k=0,row=0;
     while(k<n){
       const c=row%2?4:3,m=Math.min(c,n-k);
       for(let i=0;i<m;i++,k++){
-        const x=310+(i-(m-1)/2)*153,y=158+row*140,part=[sv('circle',{cx:x+6,cy:y+7,r:37,fill:'#0003'})];
+        const x=310+(i-(m-1)/2)*153,y=158+row*140,part=[sv('circle',{cx:x+6,cy:y+7,r:37,fill:'#2b3c601f'})];
         guests.slice(k*10,k*10+10).forEach((g,j)=>{const a=j*Math.PI/5-Math.PI/2;
           const s=sv('circle',{cx:x+51*Math.cos(a),cy:y+51*Math.sin(a),r:11.5,class:'seat '+g.side});s.dataset.id=g.id;s.append(sv('title',{}));part.push(s)});
-        part.push(sv('circle',{cx:x,cy:y,r:35,fill:'#fff'}),sv('circle',{cx:x,cy:y,r:28,fill:'none',stroke:'#dfe8e1','stroke-width':1.5}),...flower(x,y));
+        part.push(sv('circle',{cx:x,cy:y,r:35,fill:'#fff'}),sv('circle',{cx:x,cy:y,r:28,fill:'none',stroke:'#d8e8fc','stroke-width':1.5}),...flower(x,y));
         const t=sv('g',{class:'tb'},part);t.style.animationDelay=(k+1)*45+'ms';kids.push(t)}
       row++}
     $('garden').setAttribute('viewBox','0 0 620 '+(158+Math.max(1,row)*140-70));
@@ -335,7 +334,7 @@ $('f-name').oninput=()=>{put($('warn'),'')};
 $('q').oninput=draw;
 
 function petals(){
-  if(calm.matches)return;const b=$('go').getBoundingClientRect(),col=['#c7aff6','#9ccafa','#ffc845','#fff'];
+  if(calm.matches)return;const b=$('go').getBoundingClientRect(),col=['#7fa6dc','#9cbeec','#ffc845','#fff'];
   for(let i=0;i<18;i++){const p=mk('i','petal');p.style.cssText=`left:${b.left+b.width*(.2+Math.random()*.6)}px;top:${b.top}px;background:${col[i%4]}`;document.body.append(p);
     const x=(Math.random()-.5)*260,y=-70-Math.random()*130;
     p.animate([{transform:'none',opacity:1},{transform:`translate(${x*.7}px,${y}px) rotate(${x}deg)`,opacity:1,offset:.45,easing:'ease-in'},{transform:`translate(${x}px,${y+230}px) rotate(${x*3}deg)`,opacity:0}],{duration:1100+Math.random()*600,easing:'ease-out'}).finished.catch(()=>{}).then(()=>p.remove())}}

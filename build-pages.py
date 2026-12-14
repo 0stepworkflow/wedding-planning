@@ -14,9 +14,9 @@ sub('</style>','''body:has(#gate:not([hidden])) :is(.tally,.hero figure,.bar,.en
 #sync{font-size:14px;opacity:.85;margin:12px 0 0;min-height:21px}
 .left{margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .left p{margin:0;flex:1 1 220px;font-size:15px}
-.left button{border:1.5px solid #ffffff8c;background:none;border-radius:12px;min-height:46px;padding:0 16px;font-weight:600}
+.left button{border:1.5px solid #2b3c6073;background:none;border-radius:12px;min-height:46px;padding:0 16px;font-weight:600}
 #g-pass{width:100%;height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);padding:0 14px;font-size:16px}
-#gw{color:light-dark(#a3290f,#ffb39e);font-weight:500}
+#gw{color:#a3290f;font-weight:500}
 </style>''')
 sub('    <form class="card" id="add" autocomplete="off">','''    <form class="card" id="gate" hidden>
       <h2>Open the guest list</h2>
