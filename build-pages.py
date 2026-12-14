@@ -10,8 +10,7 @@ def sub(old,new):
     page=page.replace(old,new)
 sub('<meta name="viewport"','<meta name="robots" content="noindex,nofollow">\n<meta name="viewport"')
 sub('</style>','''body:has(#gate:not([hidden])) :is(.tally,.hero figure,.bar,.end){display:none}
-.hero .card{margin-top:24px}
-.tally+.card,.tally~#add{margin-top:0!important}
+#gate{margin-top:24px}
 #sync{font-size:14px;opacity:.85;margin:12px 0 0;min-height:21px}
 .left{margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .left p{margin:0;flex:1 1 220px;font-size:15px}
