@@ -1,7 +1,8 @@
 # Wedding Planning
 
-`guest-list-site/index.html` is the source of our guest list site. The live page is a Claude artifact: https://claude.ai/artifact/2EiFFsD3QBNBRt8Zpkzsji
+Our guest list site: https://0stepworkflow.github.io/wedding-planning/
 
-- Guest names and invited/uninvited status are saved in the artifact's database, not in this repo.
-- Saving only works on the live page. Opening the file on its own shows a sign-in message.
-- Pushing here does not update the live page. Publish the file to the artifact to do that.
+- **Pushing `main` publishes the site.** The page and the guest names in it are public to anyone with the link.
+- `index.html` is built. Edit `guest-list-site/`, then run `python3 build-pages.py`.
+- `guest-list-site/guests.json` is the starting list. Edits made on the site stay on that device until they're sent with "Copy link with our changes" or added to `guests.json`.
+- `guest-list-site/index.html` on its own is also the source of the Claude artifact version, which has its own saved list. The two don't sync.
