@@ -1,11 +1,11 @@
 /* Storage for the GitHub Pages copy: a shared Google Sheet, reached through its script (guest-list-sheet/Code.gs).
    Edits show at once, go out in batches one request at a time, and the list is re-read every few seconds. */
 {
-  const PASS='wedding-passcode',OLD='wedding-guest-list',EVERY=5000;
+  const PASS='wedding-passcode',OLD='wedding-guest-list',EVERY=5000,KEY='photo-key';
   let server=null,queue=[],sending=[],busy=false,sends=0,pass=localStorage.getItem(PASS)||'',timer=0;
   const subs=[],$=i=>document.getElementById(i);
   const put=(m,op)=>{if(op.type==='delete')m.delete(op.id);else if(op.type==='set')m.set(op.id,op.value);else if(m.has(op.id))m.set(op.id,{...m.get(op.id),...op.value})};
-  const view=()=>{const m=new Map(server);for(const op of[...sending,...queue])put(m,op);return m};
+  const view=()=>{const m=new Map(server);for(const op of[...sending,...queue])put(m,op);m.delete(KEY);return m};
   let last='';
   const tell=()=>{if(!server)return;const m=view(),sig=JSON.stringify([...m]);if(sig===last)return;last=sig;
     const s={metadata:{fromCache:false},docs:[...m].map(([id,v])=>({id,data:()=>v}))};subs.forEach(f=>f(s))};
@@ -38,9 +38,21 @@
   function lock(why){pass='';localStorage.removeItem(PASS);$('gate').hidden=false;$('add').hidden=true;$('gw').textContent=why||'';$('g-pass').focus()}
   async function unlock(code,typed){
     $('gb').disabled=true;$('gb').textContent='Opening…';$('gw').textContent='';
-    try{server=await call([],code);pass=code;localStorage.setItem(PASS,code);$('gate').hidden=true;$('add').hidden=false;status('Saved for both of you');tell();leftover();poll();if(typed)$('f-name').focus({preventScroll:true})}
+    try{server=await call([],code);pass=code;localStorage.setItem(PASS,code);$('gate').hidden=true;$('add').hidden=false;status('Saved for both of you');picture();tell();leftover();poll();if(typed)$('f-name').focus({preventScroll:true})}
     catch(e){if(e.code==='wrong_passcode')lock(SAY[e.code]);else{$('gate').hidden=false;$('add').hidden=true;$('g-pass').value=code;$('gw').textContent=SAY[e.code]||'Couldn’t reach the list. Check your connection and try again.'}}
     $('gb').disabled=false;$('gb').textContent='Open the list'}
+
+  /* photo.bin is our photo, scrambled. Its key is a row in the Sheet, so only the passcode opens it. Without it the page still works. */
+  let pictured=false;
+  async function picture(){
+    const k=(server.get(KEY)||{}).role||'';if(pictured||!k.startsWith('k:'))return;
+    pictured=true;$('pic').hidden=false;
+    try{const raw=Uint8Array.from(atob(k.slice(2).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+      const r=await fetch('photo.bin?v='+PHOTO_V);if(!r.ok)throw 0;const b=new Uint8Array(await r.arrayBuffer());
+      const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+      const jpg=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));
+      dispatchEvent(new CustomEvent('photo',{detail:URL.createObjectURL(new Blob([jpg],{type:'image/jpeg'}))}))}
+    catch{pictured=false;$('pic').hidden=true}}
 
   /* edits made before the list was shared: kept on this device, or carried in an old changes link */
   function leftover(){

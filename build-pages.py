@@ -1,5 +1,5 @@
 """Builds index.html (the GitHub Pages copy) from guest-list-site/. Usage: build-pages.py [script web app URL]"""
-import json,pathlib,sys
+import hashlib,json,pathlib,sys
 d=pathlib.Path(__file__).parent;s=d/'guest-list-site';u=s/'sheet-url.txt'
 if len(sys.argv)>1:u.write_text(sys.argv[1].strip()+'\n')
 url=u.read_text().strip()
@@ -9,7 +9,7 @@ def sub(old,new):
     assert page.count(old)==1,old
     page=page.replace(old,new)
 sub('<meta name="viewport"','<meta name="robots" content="noindex,nofollow">\n<meta name="viewport"')
-sub('</style>','''body:has(#gate:not([hidden])) :is(.tally,.hero figure,.bar,.end){display:none}
+sub('</style>','''body:has(#gate:not([hidden])) :is(.tally,.pic,.hero figure,.bar,.end){display:none}
 #gate{margin-top:24px}
 #sync{font-size:14px;opacity:.85;margin:12px 0 0;min-height:21px}
 .left{margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -35,5 +35,5 @@ sub('''      </fieldset>
 sub('Loading the guest list…','The guest list opens with your passcode.')
 sub('The list is taking longer than usual. Check your connection, and it will appear here.','The guest list opens with your passcode.')
 sub('You may need edit access, or a better connection.','Check your connection and try again.')
-sub('<script>\n{\nconst $=','<script>\nconst SHEET_URL='+json.dumps(url)+';\n'+(s/'pages-store.js').read_text()+'</script>\n<script>\n{\nconst $=')
+sub('<script>\n{\nconst $=','<script>\nconst SHEET_URL='+json.dumps(url)+',PHOTO_V='+json.dumps(hashlib.sha256((d/'photo.bin').read_bytes()).hexdigest()[:8])+';\n'+(s/'pages-store.js').read_text()+'</script>\n<script>\n{\nconst $=')
 (d/'index.html').write_text(page)

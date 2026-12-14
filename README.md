@@ -7,3 +7,4 @@ Our guest list site: https://0stepworkflow.github.io/wedding-planning/
 - `guest-list-sheet/Code.gs` is a copy of that script. **The real passcode is only in the Sheet's Apps Script editor. Never put it in this public repo.**
 - After changing the script, paste it into Apps Script, set the passcode, then Deploy > Manage deployments > Edit > New version. That keeps the same URL.
 - `guest-list-site/index.html` on its own is also the source of the older Claude artifact version, which has a separate list.
+- **Our photo stays behind the passcode.** `photo.bin` is the photo, encrypted. Its key is the "Photo key" row in the Sheet, so keep that row and never commit the key. To change the photo: run `node encrypt-photo.mjs new.jpg` (about 1100x1012), put the printed key in that row under "Who they are", then rebuild and push.
