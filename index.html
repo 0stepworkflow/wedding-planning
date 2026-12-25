@@ -90,6 +90,18 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .gh span{color:var(--soft);font-size:14px;white-space:nowrap;flex:none}
 .gh button{margin-left:auto;flex:none;border:0;background:none;font-size:14px;font-weight:600;padding:8px 0;min-height:36px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
 .gh button:hover{text-decoration-color:currentColor}
+.gh .ren{margin:0 0 0 -4px;padding:0 8px;align-self:center;line-height:0}
+.ren svg{width:15px;height:15px;opacity:.6}.ren:hover svg{opacity:1}
+.hint{grid-column:1/-1;margin:0;padding:12px 16px;text-align:center;font-size:14px;color:var(--soft);border-bottom:1px solid var(--line)}
+.g{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dragging,.dragging *{cursor:grabbing!important}
+.g.lifted{opacity:.35}
+.g.ghost{position:fixed;z-index:30;pointer-events:none;margin:0;transition:none;transform:rotate(-2deg) scale(1.04);box-shadow:0 14px 30px #0004}
+.g.ghost:not(.on){background:var(--paper)}
+.grp.over{outline:2px dashed var(--ink);outline-offset:8px;border-radius:8px}
+#mark{position:fixed;z-index:29;width:4px;border-radius:2px;background:var(--ink);pointer-events:none}
+.drop{display:none;margin-top:26px;border:2px dashed var(--soft);border-radius:14px;padding:20px 14px;text-align:center;font-weight:600}
+.dragging .drop{display:block}.drop.over{background:var(--gold);color:var(--goldink);border-color:var(--ink)}
 ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .g{display:flex;max-width:100%;border-radius:14px;border:1.5px dashed var(--soft);transition:background .3s,border-color .3s,color .3s,transform .3s var(--spring),box-shadow .3s}
 .g:hover{transform:translateY(-2px);box-shadow:0 6px 14px #0002}
@@ -203,8 +215,9 @@ body:has(#gate:not([hidden])) :is(.tally,.pic,.hero figure,.bar,.end){display:no
 </div></div>
 
 <main id="list"><p id="state">The guest list opens with your passcode.</p>
-  <section class="side" id="L" hidden><h2>Laura’s side</h2><p></p><div></div></section>
-  <section class="side" id="C" hidden><h2>Cristian’s side</h2><p></p><div></div></section>
+  <p class="hint" id="hint" hidden>Drag a name to move it. On a phone, press and hold it first.</p>
+  <section class="side" id="L" hidden><h2>Laura’s side</h2><p></p><div></div><div class="drop">Drop here to start a new group</div></section>
+  <section class="side" id="C" hidden><h2>Cristian’s side</h2><p></p><div></div><div class="drop">Drop here to start a new group</div></section>
 </main>
 
 <footer class="end"><div>
@@ -217,11 +230,18 @@ body:has(#gate:not([hidden])) :is(.tally,.pic,.hero figure,.bar,.end){display:no
   <div><label for="e-name">Name</label><input type="text" id="e-name" maxlength="80" placeholder="Not known yet"></div>
   <div><label for="e-role">Who they are</label><input type="text" id="e-role" maxlength="80" placeholder="For example, Mom"></div>
   <div><label for="e-group">Family or group</label><select id="e-group"></select></div>
+  <div id="enw" hidden><label for="e-new">New group’s name</label><input type="text" id="e-new" maxlength="80" placeholder="For example, Coworkers"></div>
   <div class="age" role="group" aria-labelledby="e-al" aria-describedby="e-at"><label id="e-al">Kid or baby?</label>
           <div class="seg ages"><label><input type="checkbox" name="e-age" value="kid">Kid</label><label><input type="checkbox" name="e-age" value="baby">Baby</label></div>
           <p class="note" id="e-at">Kid is 4 to 11, baby is 3 and under. Leave both off for an adult.</p></div>
   <p class="note" id="ewarn" role="alert"></p>
   <div class="acts"><button class="save">Save</button><button type="button" id="cancel">Cancel</button><button type="button" class="del" id="del">Delete guest</button></div>
+</form></dialog>
+<dialog id="gdlg" aria-labelledby="gt"><form id="gf" autocomplete="off">
+  <h2 id="gt">Rename group</h2>
+  <div><label for="g-name">Group name</label><input type="text" id="g-name" maxlength="80"></div>
+  <p class="note" id="gwarn" role="alert"></p>
+  <div class="acts"><button class="save">Save</button><button type="button" id="gcancel">Cancel</button></div>
 </form></dialog>
 <div id="toast" class="out" role="status"><span></span><button id="undo" type="button">Undo</button></div>
 
@@ -330,7 +350,7 @@ function write(id,fn){
   chain.set(id,p);return p}
 async function all(jobs){
   const q=[...jobs];let bad=0;
-  await Promise.all(Array.from({length:5},async()=>{while(q.length){const[id,fn]=q.shift();try{await write(id,fn)}catch{bad++}}}));
+  await Promise.all(Array.from({length:50},async()=>{while(q.length){const[id,fn]=q.shift();try{await write(id,fn)}catch{bad++}}}));
   if(bad)say('That didn’t save. Check your connection and try again.');
   return !bad}
 const setOn=list=>all(list.map(([id,on])=>[id,r=>r.update({on,changed:Date.now()})]));
@@ -392,6 +412,7 @@ function garden(){
   for(const s of $('garden').querySelectorAll('.seat')){const g=by.get(s.dataset.id);s.classList.toggle('off',!g.on);put(s.firstChild,label(g)+(g.on?'':', not invited'))}}
 const hi=(id,on)=>{for(const s of $('garden').querySelectorAll('.seat'))if(s.dataset.id===id)s.classList.toggle('hi',on)};
 
+const pencil=()=>sv('svg',{viewBox:'0 0 16 16','aria-hidden':'true'},[sv('path',{d:'M2 14l.8-3.4L11 2.4l2.6 2.6-8.2 8.2z',fill:'none',stroke:'currentColor','stroke-width':1.6,'stroke-linejoin':'round'})]);
 function rowFor(id){
   let r=rows.get(id);if(r)return r;
   const li=mk('li','g'),t=mk('button','t'),w=mk('span'),nm=mk('span','nm'),kd=mk('span','kid'),rl=mk('span','rl'),e=mk('button','e');
@@ -406,7 +427,8 @@ function rowFor(id){
 function grpFor(side,name){
   const k=side+'|'+name;let r=grps.get(k);if(r)return r;
   const d=mk('div','grp'),h=mk('div','gh'),c=mk('span'),b=mk('button'),ul=mk('ul');b.type='button';
-  h.append(mk('h3','',name),c,b);d.append(h,ul);r={d,c,b,ul,m:[]};
+  const pn=mk('button','ren');pn.type='button';pn.append(pencil());pn.setAttribute('aria-label','Rename '+name);pn.onclick=()=>rename(side,name);
+  h.append(mk('h3','',name),pn,c,b);d.append(h,ul);r={d,c,b,ul,m:[],side,name};
   b.onclick=()=>flip(r.m,!r.m.some(g=>g.on));
   grps.set(k,r);return r}
 const place=(box,kids)=>{kids.forEach((k,i)=>{if(box.children[i]!==k)box.insertBefore(k,box.children[i]||null)});while(box.children.length>kids.length)box.lastChild.remove()};
@@ -436,11 +458,11 @@ function draw(){
       place(r.ul,r.m.map(g=>{
         const w=rowFor(g.id);w.g=g;w.li.classList.toggle('on',g.on);w.t.setAttribute('aria-pressed',g.on);
         put(w.nm,label(g));w.nm.classList.toggle('un',!g.name);w.kd.hidden=!g.age;put(w.kd,TAG[g.age]||'');put(w.rl,g.name?g.role:'');w.rl.hidden=!(g.name&&g.role);
-        if(w.was!==!!g.name){w.was=!!g.name;w.e.className='e'+(g.name?'':' add');w.e.replaceChildren(g.name?sv('svg',{viewBox:'0 0 16 16','aria-hidden':'true'},[sv('path',{d:'M2 14l.8-3.4L11 2.4l2.6 2.6-8.2 8.2z',fill:'none',stroke:'currentColor','stroke-width':1.6,'stroke-linejoin':'round'})]):'Add name')}
+        if(w.was!==!!g.name){w.was=!!g.name;w.e.className='e'+(g.name?'':' add');w.e.replaceChildren(g.name?pencil():'Add name')}
         w.e.setAttribute('aria-label',(g.name?'Edit ':'Add a name for ')+label(g));
         const f=fits(g,q);w.li.hidden=!f;vis+=f;return w.li}));
       r.d.hidden=!vis;shown+=vis;return r.d}))}
-  $('state').hidden=shown>0;
+  $('state').hidden=shown>0;$('hint').hidden=!shown;
   if(loaded&&!shown)put($('state'),guests.length?(q?'No guest matches that search.':'Nobody in this view.'):'No guests yet. Add your first name above.');
   const off=guests.filter(g=>!g.on).sort((a,b)=>(b.changed||0)-(a.changed||0));
   put($('offnote'),off.length?plural(off.length,'person').replace('persons','people')+' off the list, latest first. Click a name to invite them again.':'Everyone on the list is invited. Click a guest above to uninvite them.');
@@ -489,17 +511,101 @@ $('add').onsubmit=async ev=>{
 
 function openEdit(g){
   editing=g;$('e-name').value=g.name;$('e-role').value=g.role;setAge('e',g.age);put($('dt'),g.name?'Edit guest':'Add a name');put($('ewarn'),g.name?'':label(g)+', '+g.group);
-  $('e-group').dataset.sig='';options($('e-group'),['L','C'].flatMap(s=>groupsOf(s).map(n=>[s+'|'+n,WHO[s]+': '+n])),g.side+'|'+g.group);
-  $('dlg').showModal();$('e-name').focus()}
+  $('e-group').dataset.sig='';options($('e-group'),['L','C'].flatMap(s=>[...groupsOf(s).map(n=>[s+'|'+n,WHO[s]+': '+n]),[s+'|'+NEW,WHO[s]+': New family or group…']]),g.side+'|'+g.group);
+  $('e-new').value='';$('enw').hidden=true;$('dlg').showModal();$('e-name').focus()}
+$('e-group').onchange=()=>{$('enw').hidden=!$('e-group').value.endsWith('|'+NEW);if(!$('enw').hidden)$('e-new').focus()};
 $('cancel').onclick=()=>$('dlg').close();
 $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 $('ed').onsubmit=e=>{
   e.preventDefault();const name=$('e-name').value.trim(),role=$('e-role').value.trim(),v=$('e-group').value,i=v.indexOf('|');
   if(!name&&!role){put($('ewarn'),'Fill in a name, or who they are.');return}
-  const g=editing,d={name,role,age:getAge('e'),side:v.slice(0,i),group:v.slice(i+1)};$('dlg').close();
+  const g=editing,d={name,role,age:getAge('e'),side:v.slice(0,i),group:v.slice(i+1)};
+  if(d.group===NEW){d.group=$('e-new').value.trim();if(!d.group){put($('ewarn'),'Give the new group a name.');$('e-new').focus();return}}
+  $('dlg').close();
   if(['name','role','age','side','group'].every(k=>g[k]===d[k]))return;
-  const old={name:g.name,role:g.role,age:g.age,side:g.side,group:g.group};
-  say(label(d)+' saved',()=>all([[g.id,r=>r.update(pack(old))]]));all([[g.id,r=>r.update(pack(d))]])};
+  const old={name:g.name,role:g.role,age:g.age},{now,back}=g.side===d.side&&g.group===d.group?{now:new Map(),back:new Map()}:plan(g,d.side,d.group);
+  now.set(g.id,{...pack(d),...now.get(g.id)});back.set(g.id,{...pack(old),...back.get(g.id)});
+  say(label(d)+' saved',()=>patch(back));patch(now)};
+
+/* moving people. Only the order numbers inside a group are reshuffled, so the groups themselves stay where they are. */
+const patch=m=>all([...m].map(([id,v])=>[id,r=>r.update(v)]));
+function plan(g,side,group,before){
+  const now=new Map(),back=new Map(),inG=(s,n)=>guests.filter(x=>x.side===s&&x.group===n);
+  const deal=(list,os)=>{let last=-Infinity;list.forEach((x,i)=>{last=os[i]>last?os[i]:last+1;if(x.o!==last){now.set(x.id,{o:last});back.set(x.id,{o:x.o})}})};
+  const from=inG(g.side,g.group),same=g.side===side&&g.group===group,to=(same?from:inG(side,group)).filter(x=>x.id!==g.id);
+  const at=before?to.findIndex(x=>x.id===before):-1,next=[...to];next.splice(at<0?to.length:at,0,g);
+  if(same)deal(next,from.map(x=>x.o));
+  else{deal(from.filter(x=>x.id!==g.id),from.map(x=>x.o));deal(next,[...to.map(x=>x.o),to.length?to.at(-1).o+1:Date.now()]);
+    now.set(g.id,{...now.get(g.id),side,group});back.set(g.id,{...back.get(g.id),side:g.side,group:g.group})}
+  return{now,back}}
+function move(g,side,group,before){
+  const{now,back}=plan(g,side,group,before);if(!now.size)return;
+  say(label(g)+(now.get(g.id)?.group?' moved to '+group:' moved'),()=>patch(back));patch(now)}
+
+let named=null;
+function askName(title,value,done){named=done;put($('gt'),title);$('g-name').value=value;put($('gwarn'),'');$('gdlg').showModal();$('g-name').select()}
+$('gcancel').onclick=()=>$('gdlg').close();
+$('gdlg').onclick=e=>{if(e.target===$('gdlg'))$('gdlg').close()};
+$('gf').onsubmit=e=>{e.preventDefault();const v=$('g-name').value.trim();if(!v){put($('gwarn'),'Give the group a name.');return}
+  const why=named(v);if(why)put($('gwarn'),why);else $('gdlg').close()};
+function rename(side,name){
+  let sure='';
+  askName('Rename group',name,v=>{
+    if(v===name)return;
+    if(groupsOf(side).includes(v)&&sure!==v){sure=v;return WHO[side]+' already has a group called '+v+'. Save again to combine them.'}
+    const ids=guests.filter(g=>g.side===side&&g.group===name).map(g=>g.id),to=n=>all(ids.map(id=>[id,r=>r.update({group:n})]));
+    say(name+' is now '+v,()=>to(name));to(v)})}
+
+/* dragging: a mouse lifts a name as soon as it moves, a finger after a short hold so scrolling still works */
+let dr=null,mute=false;const mark=mk('div');mark.id='mark';
+$('list').addEventListener('pointerdown',e=>{
+  const li=e.target.closest('.g');if(!li||e.button||dr||!loaded)return;
+  const r=[...rows.values()].find(r=>r.li===li);if(!r)return;
+  dr={r,li,id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,touch:e.pointerType!=='mouse',live:false,to:null};
+  if(dr.touch)dr.t=setTimeout(lift,350)});
+addEventListener('pointermove',e=>{
+  if(!dr||e.pointerId!==dr.id)return;dr.x=e.clientX;dr.y=e.clientY;
+  if(!dr.live&&Math.hypot(dr.x-dr.x0,dr.y-dr.y0)>(dr.touch?10:6))dr.touch?settle(false):lift()});
+addEventListener('pointerup',e=>{if(dr&&e.pointerId===dr.id)settle(true)});
+addEventListener('pointercancel',e=>{if(dr&&e.pointerId===dr.id)settle(false)});
+addEventListener('keydown',e=>{if(dr&&dr.live&&e.key==='Escape'){e.preventDefault();settle(false)}});
+addEventListener('click',e=>{if(mute){e.preventDefault();e.stopPropagation()}},true);
+$('list').addEventListener('touchmove',e=>{if(dr&&dr.live)e.preventDefault()},{passive:false});
+$('list').addEventListener('contextmenu',e=>{if(dr&&dr.touch)e.preventDefault()});
+function lift(){
+  const b=dr.li.getBoundingClientRect();dr.live=true;dr.dx=dr.x0-b.left;dr.dy=dr.y0-b.top;
+  dr.ghost=dr.li.cloneNode(true);dr.ghost.classList.remove('new','pop');dr.ghost.classList.add('ghost');dr.ghost.setAttribute('aria-hidden','true');dr.ghost.style.width=b.width+1+'px';
+  dr.li.closest('.side').append(dr.ghost);dr.li.classList.add('lifted');document.body.classList.add('dragging');
+  if(dr.touch&&navigator.vibrate&&navigator.userActivation?.hasBeenActive)navigator.vibrate(12);
+  const me=dr,tick=()=>{if(dr!==me)return;
+    const bar=document.querySelector('.bar').getBoundingClientRect(),top=(bar.top<=1?bar.bottom:0)+50,low=innerHeight-70,v=dr.y<top?dr.y-top:dr.y>low?dr.y-low:0;
+    if(v)scrollBy({top:Math.max(-16,Math.min(16,v/4)),behavior:'instant'});
+    aim();requestAnimationFrame(tick)};
+  tick()}
+function aim(){
+  dr.ghost.style.left=dr.x-dr.dx+'px';dr.ghost.style.top=dr.y-dr.dy+'px';
+  const el=document.elementFromPoint(dr.x,dr.y),sec=el&&el.closest('.side'),zone=sec&&el.closest('.drop'),gd=sec&&el.closest('.grp');
+  if(!sec)dr.to=null;
+  else if(zone)dr.to={side:sec.id,zone};
+  else if(gd){const r=[...grps.values()].find(r=>r.d===gd);if(r)dr.to={side:r.side,group:r.name,r}}
+  else if(dr.to&&dr.to.side!==sec.id)dr.to=null;
+  document.querySelectorAll('.over').forEach(x=>{if(!dr.to||x!==(dr.to.zone||dr.to.r.d))x.classList.remove('over')});
+  if(!dr.to){mark.remove();return}
+  (dr.to.zone||dr.to.r.d).classList.add('over');
+  if(dr.to.zone){mark.remove();return}
+  if(gd||!('before'in dr.to)){
+    const seen=dr.to.r.m.filter(g=>g.id!==dr.r.g.id).map(g=>[g.id,rows.get(g.id).li]).filter(([,li])=>!li.hidden).map(([id,li])=>[id,li.getBoundingClientRect()]);
+    const nx=seen.find(([,b])=>dr.y<b.top-4||dr.y<=b.bottom+4&&dr.x<b.left+b.width/2),end=seen.at(-1);
+    dr.to.before=nx?nx[0]:null;const b=nx?nx[1]:end?end[1]:dr.li.getBoundingClientRect();
+    mark.style.cssText=`left:${nx||!end?b.left-6:b.right+2}px;top:${b.top}px;height:${b.height}px`;if(!mark.isConnected)document.body.append(mark)}
+}
+function settle(ok){
+  const d=dr;if(ok&&d.live)aim();dr=null;clearTimeout(d.t);if(!d.live)return;
+  d.ghost.remove();mark.remove();d.li.classList.remove('lifted');document.body.classList.remove('dragging');document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));
+  mute=true;setTimeout(()=>mute=false,60);
+  const g=guests.find(g=>g.id===d.r.g.id);if(!ok||!d.to||!g)return;
+  if(d.to.zone)askName('Name the new group','',v=>{move(g,d.to.side,v)});
+  else move(g,d.to.side,d.to.group,d.to.before)}
 $('del').onclick=()=>{const{id,...d}=editing;$('dlg').close();say(label(d)+' deleted',()=>all([[id,r=>r.set(pack(d))]]));all([[id,r=>r.delete()]])};
 
 $('copy').onclick=async()=>{
