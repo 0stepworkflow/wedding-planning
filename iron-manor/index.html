@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Iron Manor</title>
-<meta name="claude:search" content="A one-stop guide to a wedding venue, Iron Manor in Montgomery, Texas: the venue and what the rental includes, the quote line by line, catering and bar menus, every in-house vendor with links to their Instagram and past work, package tiers, the planning timeline and questions to ask. Set in deep slate blue with candle-yellow accents and an arched chapel window drawing. Also known as a venue brochure, wedding vendor guide or planning hub.">
+<meta name="claude:search" content="A one-stop guide to a wedding venue, Iron Manor in Montgomery, Texas: the venue and what the rental includes, the contract line by line, catering and bar menus, every in-house vendor with links to their Instagram and past work, package tiers, the planning timeline and questions to ask. Set in deep slate blue with candle-yellow accents and an arched chapel window drawing. Also known as a venue brochure, wedding vendor guide or planning hub.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gloock&display=swap" rel="stylesheet">
@@ -63,7 +63,7 @@ ul{margin:0;padding:0;list-style:none}
 .btn.ghost{border:1px solid #ffffff55;color:#fff}
 .btn svg{flex:none}
 .arch{width:100%;max-width:440px;justify-self:center;height:auto}
-.due{display:inline-flex;gap:8px;align-items:center;margin-top:22px;padding:8px 14px;border-radius:999px;background:#ff9a8522;color:#ffc2b5;font-size:.875rem;font-weight:600}
+.due{display:inline-flex;gap:8px;align-items:center;margin-top:22px;padding:8px 14px;border-radius:999px;background:#ffc84522;color:#ffe2a0;font-size:.875rem;font-weight:600}
 
 /* nav */
 .nav{position:sticky;top:0;z-index:5;background:light-dark(rgb(251 253 255 / .9),rgb(14 22 38 / .88));-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border-bottom:1px solid var(--line)}
@@ -103,6 +103,7 @@ th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);vert
 thead th{font-size:.8125rem;color:var(--soft);font-weight:600;border-bottom-color:var(--line-2)}
 td.n,th.n{text-align:right;white-space:nowrap}
 tr.tot td,tr.tot th{font-weight:700;border-top:1px solid var(--line-2)}
+tr.has td{border-bottom:0;padding-bottom:2px}tr.sub td{padding-top:0;font-size:.8125rem}
 tr.big td{font-family:Gloock,Georgia,serif;font-weight:400;font-size:1.35rem}
 .scroll{overflow-x:auto}
 .ok{color:var(--navy);font-weight:700}
@@ -122,7 +123,7 @@ ol.q li::marker{color:var(--faint)}
 footer{background:var(--deep);color:#cfdaf0;padding-block:36px 48px;font-size:.875rem}
 footer a{color:#fff}
 footer p+p{margin-top:8px}
-@media(max-width:600px){table{font-size:13px}th,td{padding:9px 8px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:9px 6px}#quote .card{padding-inline:14px}tr.big td{font-size:1.05rem}}
 @media print{.nav{display:none}}
 </style>
 </head>
@@ -135,11 +136,11 @@ footer p+p{margin-top:8px}
    <h1>Iron Manor</h1>
    <p class="lede">A restored 1900s building with iron trusses, arched windows and crystal chandeliers. The ceremony is in the Iron Chapel, cocktail hour on the brick terrace by the gardens, and the reception in a hall with its own bar, lounge and dance floor.</p>
    <div class="facts">
-    <div><b>Thu June 3</b><span>2027, held for us</span></div>
-    <div><b>$24,598</b><span>100 guests, as quoted</span></div>
+    <div><b>Thu May 20</b><span>2027, booked</span></div>
+    <div><b>$22,531</b><span>75 guests, all fees in</span></div>
     <div><b>5 hours</b><span>event, 5 to 10 pm</span></div>
    </div>
-   <p class="due">Deposit $1,229.91 and discounts end Dec 25</p>
+   <p class="due">$14,000 paid, $8,531.35 to go</p>
    <div class="cta">
     <a class="btn gold" href="https://www.youtube.com/watch?v=zdN1rGcmrDs"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch the 2-minute tour</a>
     <a class="btn ghost" href="https://issuu.com/waltershospitality/docs/im_booklet_5.10.25">Brochure</a>
@@ -163,7 +164,7 @@ footer p+p{margin-top:8px}
 </header>
 
 <nav class="nav" aria-label="Sections"><div class="wrap">
- <a href="#venue">Venue</a><a href="#quote">Our quote</a><a href="#food">Food</a><a href="#drinks">Drinks</a><a href="#vendors">Vendors</a><a href="#packages">Packages</a><a href="#timeline">Timeline</a><a href="#ask">Questions</a>
+ <a href="#venue">Venue</a><a href="#quote">Our contract</a><a href="#food">Food</a><a href="#drinks">Drinks</a><a href="#vendors">Vendors</a><a href="#packages">Packages</a><a href="#timeline">Timeline</a><a href="#ask">Questions</a>
 </div></nav>
 
 <main>
@@ -186,16 +187,17 @@ footer p+p{margin-top:8px}
 
 <section id="quote" class="tint">
  <div class="wrap">
-  <div class="head"><h2>Our quote, line by line</h2><p>Brittney's proposal from Dec 18. Prices are before the 22% service charge and 8.25% tax, which are added at the bottom.</p></div>
+  <div class="head"><h2>Our contract, line by line</h2><p>We booked low at 75 guests and will add people and services as we need them. The 100-guest column is Brittney's Dec 18 quote, likely closer to our real count.</p></div>
   <div class="grid g2">
    <div class="card scroll"><table>
-    <thead><tr><th>Line</th><th class="n">100 guests</th><th class="n">75 guests</th></tr></thead>
+    <thead><tr><th>Line</th><th class="n">Contract<br>75 guests</th><th class="n">Quote<br>100 guests</th></tr></thead>
     <tbody id="q"></tbody>
    </table></div>
    <div class="grid" style="align-content:start">
-    <div class="card"><p class="what">Payments, 100 guests</p><table><tbody id="pay"></tbody></table></div>
-    <div class="note"><b>Expiring Dec 25:</b> $550 off the rental, $5 a guest off catering ($450), and the $300 linen color upgrade free. The $1,500 deposit is refunded after the event if there's no damage.</div>
-    <div class="note"><b>Not included yet:</b> DJ, alcohol, security, cake, flowers, officiant. On Monday to Thursday dates at least $5,550 must go to their vendors; photo and video cover $5,400, so a $150 top-up is charged. Adding a DJ ends the top-up.</div>
+    <div class="card"><p class="what">Payments on the contract</p><table><tbody id="pay"></tbody></table></div>
+    <div class="note"><b>If we grow to 100:</b> with 90 adults and 10 kids at the quote's prices, the contract total becomes about $24,235. That's $363 under the 100-guest quote, because the rental discount went from 10% to 15%. Each extra adult adds about $100 with service charge and tax. We can add guests, but can't go below 75.</div>
+    <div class="note"><b>$5,550 to spend on vendors:</b> it's already in the total, and we choose what it covers by Feb 19, 2027. Anything unspent is lost. Photo and video would use $5,400 of it.</div>
+    <div class="note"><b>Good to know:</b> nothing is refunded if we cancel or change the date. The $1,500 deposit comes back within 15 business days after the event, less any damage and any 3% card fee. Alcohol and security aren't in the contract.</div>
    </div>
   </div>
  </div>
@@ -203,7 +205,7 @@ footer p+p{margin-top:8px}
 
 <section id="food">
  <div class="wrap">
-  <div class="head"><h2>Food</h2><p>Catering runs $33 to $67 a guest across three tiers. Our quote is Exceptional, $57 a guest ($52 until Dec 25). Every tier includes china, glassware, silverware, linen napkins, preset water and a tea station.</p></div>
+  <div class="head"><h2>Food</h2><p>Catering runs $33 to $67 a guest across three tiers. Our contract has Exceptional at $52 a guest, $5 off the regular $57. Every tier includes china, glassware, silverware, linen napkins, preset water and a tea station.</p></div>
   <div class="card scroll" style="margin-bottom:24px"><table>
    <thead><tr><th>What you get</th><th>Elite</th><th>Exceptional <span class="muted">(ours)</span></th><th>Essential</th></tr></thead>
    <tbody id="tiers"></tbody>
@@ -215,7 +217,7 @@ footer p+p{margin-top:8px}
 
 <section id="drinks" class="tint">
  <div class="wrap">
-  <div class="head"><h2>Drinks</h2><p>Bar packages run $24 to $52 a guest. Our quote is the $24 mocktail bar. Every package includes soda, juices and a TABC-certified bartender.</p></div>
+  <div class="head"><h2>Drinks</h2><p>Bar packages run $24 to $52 a guest. Our contract has the $24 mocktail bar. Every package includes soda, juices and a TABC-certified bartender.</p></div>
   <div class="grid g3" id="bars"></div>
   <div class="note" style="margin-top:24px"><b>Add-on stations:</b> margarita $500 (about 50 drinks), Old Fashioned $750 (about 50), spritz $750 (about 75). <b>Security</b> is $240 for 4 hours, then $60 an hour.</div>
  </div>
@@ -223,7 +225,7 @@ footer p+p{margin-top:8px}
 
 <section id="vendors">
  <div class="wrap">
-  <div class="head"><h2>Their vendors</h2><p>Walters' in-house partners. All but the photographer and videographer are add-ons, and their prices are before service charge and tax.</p></div>
+  <div class="head"><h2>Their vendors</h2><p>Walters' in-house partners. Nothing is picked yet. Our $5,550 vendor minimum can go toward any of these, except G&amp;G Bridal and Lillian M. Prices are before service charge and tax.</p></div>
   <div class="grid g3" id="vend"></div>
  </div>
 </section>
@@ -241,14 +243,14 @@ footer p+p{margin-top:8px}
 
 <section id="timeline">
  <div class="wrap">
-  <div class="head"><h2>After we book</h2><p>A Walters Wedding Planner takes over from Brittney and handles every vendor. Dates are approximate, counted back from June 3.</p></div>
+  <div class="head"><h2>After we book</h2><p>A Walters Wedding Planner contacts you within 48 hours of booking and handles every vendor. Dates are approximate, counted back from May 20.</p></div>
   <ol class="tl" id="tl" style="list-style:none;padding:0;margin:0"></ol>
  </div>
 </section>
 
 <section id="ask" class="tint">
  <div class="wrap">
-  <div class="head"><h2>Questions for Brittney</h2><p>Call or text 832-529-1455.</p></div>
+  <div class="head"><h2>Questions for Brittney</h2><p>Answers from the Dec 21 call and the contract, plus what's still open. Call or text 832-529-1455.</p></div>
   <ol class="q" id="qs"></ol>
  </div>
 </section>
@@ -257,7 +259,7 @@ footer p+p{margin-top:8px}
 <footer>
  <div class="wrap">
   <p>Brittney Sunday, Wedding Specialist: 832-529-1455. Walters concierge: (972) 317-7464, concierge@waltersweddingestates.com.</p>
-  <p>Sources: Brittney's Dec 18 email and proposals, the Iron Manor brochure (Nov 15, 2025), pricing guide (July 1, 2026), catering and beverage menu (Jan 19, 2026), The Design Haus price guide, the Walters planning timeline, waltersweddingestates.com and each vendor's site. Prices are subject to change.</p>
+  <p>Sources: The signed contract (Dec 22, 2026), Brittney's Dec 18 email and proposals, the Iron Manor brochure (Nov 15, 2025), pricing guide (July 1, 2026), catering and beverage menu (Jan 19, 2026), The Design Haus price guide, the Walters planning timeline, waltersweddingestates.com and each vendor's site. Prices are subject to change.</p>
  </div>
 </footer>
 
@@ -274,9 +276,9 @@ $('#incl').innerHTML=li(['Chapel and reception spaces','Setup and teardown of th
 $('#spaces').innerHTML=li(['Iron Chapel, on site','Brick terrace for cocktail hour or an outdoor ceremony','Gardens, courtyard and fountains','Reception hall with a built-in bar and lounge']);
 $('#soc').innerHTML=[['Iron Manor on Instagram','https://www.instagram.com/ironmanortx'],['Iron Manor on Facebook','https://www.facebook.com/ironmanortx'],['YouTube video tour','https://www.youtube.com/watch?v=zdN1rGcmrDs'],['Walters on Instagram','https://www.instagram.com/waltersweddingestates/'],['Walters on TikTok','https://www.tiktok.com/@waltershospitality'],['Walters on Pinterest','https://www.pinterest.com/waltersweddingestates/'],['Venue page','https://waltersweddingestates.com/venues/iron-manor-the-milestone-montgomery/'],['Pricing guide','https://issuu.com/waltershospitality/docs/im_spf_8.1.25']].map(chip).join('');
 
-const Q=[['Rental, Mon to Thu, $5,500 less 10%','$4,950','$4,950'],['Catering, Exceptional, $52 a guest','$4,780','$3,900'],['<span class="muted">90 adults plus 10 kids plates at $10</span>','',''],['Mocktail bar, 3 hours, $24 a guest','$2,210','$1,800'],['<span class="muted">Plus kids soda bar, 10 at $5</span>','',''],['Photography, 8 hours, digital album','$2,500','$2,500'],['Videography, 8 hours, highlight reel','$2,900','$2,900'],['Planning services','Included','Included'],['Linen color upgrade','Free','Free'],['Vendor minimum top-up','$150','$150'],['22% service charge','$3,847.80','$3,564.00'],['8.25% sales tax','$1,760.37','$1,630.53'],['Refundable deposit','$1,500','$1,500']];
-$('#q').innerHTML=Q.map(([a,b,c])=>`<tr><td>${a}</td><td class="n">${b}</td><td class="n">${c}</td></tr>`).join('')+`<tr class="tot big"><td>Total</td><td class="n">$24,598.17</td><td class="n">$22,894.53</td></tr><tr><td class="muted">After the deposit comes back</td><td class="n">$23,098.17</td><td class="n">$21,394.53</td></tr>`;
-$('#pay').innerHTML=[['Dec 25, 2026 · deposit','$1,229.91'],['Jan 15, 2027','$4,919.63'],['Feb 15','$6,149.54'],['Mar 15','$6,149.54'],['Apr 15','$6,149.54']].map(([a,b])=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`).join('');
+const Q=[['Rental, Mon to Thu, $5,500','$4,675','$4,950'],['<span class="muted">15% off on the contract, 10% on the quote</span>','',''],['Catering, Exceptional, $52 a guest','$3,900','$4,780'],['<span class="muted">The quote has 90 adults plus 10 kids plates at $10</span>','',''],['Mocktail bar, 3 hours, $24 a guest','$1,800','$2,210'],['<span class="muted">The quote adds a kids soda bar, 10 at $5</span>','',''],['Vendor services minimum','$5,550','$5,550'],['<span class="muted">Open on the contract. The quote used it for photo, video and a $150 top-up</span>','',''],['Planning services','Included','Included'],['Linen color upgrade','Free','Free'],['22% service charge','$3,503.50','$3,847.80'],['8.25% sales tax','$1,602.85','$1,760.37'],['Refundable deposit','$1,500','$1,500']];
+$('#q').innerHTML=Q.map(([a,b,c],i)=>!b?`<tr class="sub"><td colspan="3">${a}</td></tr>`:`<tr${Q[i+1]&&!Q[i+1][1]?' class="has"':''}><td>${a}</td><td class="n">${b}</td><td class="n">${c}</td></tr>`).join('')+`<tr class="tot big"><td>Total</td><td class="n">$22,531.35</td><td class="n">$24,598.17</td></tr><tr><td class="muted">After the deposit comes back</td><td class="n">$21,031.35</td><td class="n">$23,098.17</td></tr>`;
+$('#pay').innerHTML=[['Dec 22, 2026 · deposit <span class="ok">Paid</span>','$14,000.00'],['Jan 15, 2027','$2,843.78'],['Feb 15','$2,843.78'],['Mar 15','$2,843.78'],['<b>Left to pay</b>','<b>$8,531.35</b>']].map(([a,b])=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`).join('');
 
 const yes='<span class="ok">Yes</span>',no='<span class="no">—</span>';
 $('#tiers').innerHTML=[['China, glassware, silverware, napkins',1,1,1],['Cake cutting',1,1,1],['Buffet',1,1,1],['Plated dinner',1,1,0],['Signature appetizers','Two','One',0],['Entrées on a buffet','Two','Two','One'],['Upgraded entrées (filet, prime rib, salmon Oscar)',1,0,0],['Late-night snack',1,0,0]].map(([t,...v])=>`<tr><td>${t}</td>${v.map(x=>`<td>${x===1?yes:x===0?no:x}</td>`).join('')}</tr>`).join('');
@@ -298,7 +300,7 @@ $('#bars').innerHTML=[
 ].map(([h,t,p])=>`<div class="card"><p class="what">${t} of bar service</p><h3>${h}</h3><p class="small muted">${p}</p></div>`).join('');
 
 const V=[
- {w:'Photo and video',n:'Emily Chappell Productions',p:'$2,500 photo · $2,900 video',d:'In our quote. 8 hours of photos with a full digital album, and 8 hours of video with a 3 to 5 minute highlight reel. A second photographer is $1,200. Albums from $800 to $1,750.',l:[['Instagram','https://www.instagram.com/emilychappellproductions/'],['Packages and portfolio','https://emilychappellphotography.com/'],['Portfolio','https://emilychappellphotography.com/portfolio']]},
+ {w:'Photo and video',n:'Emily Chappell Productions',p:'$2,500 photo · $2,900 video',d:'8 hours of photos with a full digital album, and 8 hours of video with a 3 to 5 minute highlight reel. A second photographer is $1,200. Albums from $800 to $1,750.',l:[['Instagram','https://www.instagram.com/emilychappellproductions/'],['Packages and portfolio','https://emilychappellphotography.com/'],['Portfolio','https://emilychappellphotography.com/portfolio']]},
  {w:'DJ, lighting, photo booth, officiant',n:'CoHost Entertainment',p:'DJ $1,500',d:'The DJ covers the ceremony, cocktail hour and reception, with a microphone and speakers. A month out you meet your DJ and plan the music in their app. Photo booth $750, uplighting $750, dancing on a cloud $500, cold sparks $1,950, officiant $600.',l:[['Instagram','https://www.instagram.com/cohostentertainment/'],['Party preview video','https://vimeo.com/872925533'],['Vimeo','https://vimeo.com/cohostentertainment'],['Mixcloud mixes','http://www.mixcloud.com/cohostdj'],['Website','https://cohostentertainment.com/']]},
  {w:'Flowers',n:'The Design Haus',p:'$3,000 credit',d:'Covers ceremony, welcome table, cocktail and sweetheart table flowers, 15 centerpieces, the bridal bouquet, a boutonniere, cake flowers and a toss bouquet. Bouquets $250; centerpieces $50 to $500.',l:[['Instagram','https://www.instagram.com/designhausfloral/'],['Website','https://www.thedesignhaus.net/']]},
  {w:'Cake or desserts',n:'The Jenny Layne Bakery',p:'$1,500',d:'For up to 150 guests: a buttercream wedding cake, a traditional duo or modern trio, or a petite cake plus five dessert-bar options.',l:[['Instagram','https://www.instagram.com/thejennylaynebakery/'],['Facebook','https://www.facebook.com/TheJennyLayneBakery/'],['Page','https://theshopsatweddingsquare.com/the-jenny-layne-bakery/']]},
@@ -313,9 +315,20 @@ $('#vend').innerHTML=V.map(v=>`<div class="card"><p class="what">${v.w}</p><h3>$
 $('#pk').innerHTML=[['Table linens','Any color plus 1 luxe linen','Any color'],['Planning services',1,1],['DJ',1,1],['Stationery and goods',1,1],['Suit and tux',1,1],['Floral',1,1],['Cake or desserts',1,1],['Photography',1,1],['Videography',1,0],['Uplighting',1,0],['Halo photo booth',1,0],['Valet',1,0],['Luxury exit vehicle',1,0]].map(([t,...v])=>`<tr><td>${t}</td>${v.map(x=>`<td>${x===1?yes:x===0?no:x}</td>`).join('')}</tr>`).join('');
 $('#ex').innerHTML=[['Example 1 · $10,000','Cake $1,500, DJ $1,500, floral $3,000, photo $2,500, photo booth $750, uplighting $750'],['Example 2 · $9,550, saves $3,700','DJ, stationery, floral, suit and tux, cake, photography: the Exceptional bundle'],['Example 3 · $7,600','Cake $1,500, DJ $1,500, floral $1,600, photo $2,500, dancing on a cloud $500']].map(([h,p])=>`<div class="card"><h3>${h}</h3><p class="small muted">${p}</p></div>`).join('');
 
-$('#tl').innerHTML=[['1 week in','Planning team says hello',0],['2 to 4 weeks in','Vision meeting with your planner',0],['1 month in','Florist reaches out',0],['About Feb 3','Suit or tux style due',0],['About Mar 3','Planning meeting: finalize food, bar and cake',1],['About Apr 14','DJ, officiant and photographer assigned',0],['About May 4','Finals meeting and final guest count',1],['Week of','1-hour rehearsal',0],['June 3, 2027','Get married',1]].map(([t,b,h])=>`<li class="${h?'hot':''}"><time>${t}</time><b>${b}</b></li>`).join('');
+$('#tl').innerHTML=[['1 week in','Planning team says hello',0],['2 to 4 weeks in','Vision meeting with your planner',0],['1 month in','Florist reaches out',0],['About Jan 20','Suit or tux style due',0],['About Feb 17','Planning meeting: finalize food, bar and cake',0],['By Feb 19','Decide how to spend the $5,550 vendor minimum',1],['About Mar 31','DJ, officiant and photographer assigned',0],['By Apr 20','Finals meeting and final guest count',1],['Week of','1-hour rehearsal',0],['May 20, 2027','Get married',1]].map(([t,b,h])=>`<li class="${h?'hot':''}"><time>${t}</time><b>${b}</b></li>`).join('');
 
-$('#qs').innerHTML=li(['Can the Dec 25 discounts and deposit wait until early January?','How many hours does the $1,500 DJ cover?','What does each bar package cost per guest, and is security required with alcohol?','Can elote be our $5 appetizer, or can we bring an outside elote cart?','Do the vendor add-ons get the 22% service charge and tax too?','What would the Exceptional vendor bundle cost for us, and what would it replace in our quote?','Is there a rain plan for an outdoor ceremony on the terrace?','The brochure lists a 5% / 20% / 25% payment plan, but the proposal has 5 payments. Which applies?']);
+$('#qs').innerHTML=[
+ ['Can Laura\'s mom make the elote?','Gray area, not a yes yet. Homemade food needs signage saying where it came from, and we take on the liability. The planner explains the paperwork.'],
+ ['Store-bought cakes (Whole Foods, an ice cream cake)?','Fine on the call. The contract says the venue provides all food, so get it in writing.'],
+ ['Accent-color napkins?','Included, she said. The contract lists black, white or ivory, so get accent colors in writing.'],
+ ['One photographer or two?','The regular package has 1 shooter. A second is $1,200. With 1, cocktail hour gets the least coverage.'],
+ ['What does the Exceptional vendor bundle cost?','$9,550, about $4,000 more than the $5,550 minimum. You can book the minimum now and upgrade later.'],
+ ['Is the 3% card fee waived on our $14,000 deposit?','Brittney said yes on the call, but the contract doesn\'t say so. Get it in writing.'],
+ ['How many hours does the $1,500 DJ cover?',''],
+ ['What does each bar package cost per guest, and is security required with alcohol?',''],
+ ['Do vendor add-ons get the 22% service charge and tax too?','Yes. The contract applies both to every charge.'],
+ ['Is there a rain plan for an outdoor ceremony on the terrace?',''],
+].map(([q,a])=>`<li><b>${q}</b><br><span class="${a?'muted':'no'}">${a||'Still open'}</span></li>`).join('');
 }
 </script>
 </body>
