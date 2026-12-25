@@ -60,6 +60,10 @@ input:hover,select:hover{border-color:var(--soft)}
 .seg label+label:has(:checked){background:var(--c);color:var(--ci)}
 .seg label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:-3px}
 #newwrap{margin-top:14px}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-size:16px;cursor:pointer;width:fit-content}
+.ck input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--ink);cursor:pointer}
+#add .ck{margin-top:10px}
+.kid{display:inline-block;margin-left:7px;padding:2px 8px;border-radius:9px;background:var(--gold);color:var(--goldink);font-size:12px;font-weight:700;line-height:1.3;vertical-align:1px}
 .note{font-size:14px;color:var(--soft);margin:6px 0 0}
 #warn{color:#a3290f;font-weight:500}
 .go{width:100%;min-height:50px;margin-top:16px;border:0;border-radius:12px;background:var(--gold);color:var(--goldink);font-weight:700;transition:transform .25s var(--spring),box-shadow .25s}
@@ -157,7 +161,7 @@ body:has(#gate:not([hidden])) :is(.tally,.pic,.hero figure,.bar,.end){display:no
   <div>
     <h1>Laura &amp; Cristian’s guest list</h1>
     <picture class="pic" id="pic" hidden></picture>
-    <div class="tally" aria-live="polite"><span><b id="n">0</b>guests</span><span><b id="s">2</b>seats, with the two of us</span></div>
+    <div class="tally" aria-live="polite"><span><b id="n">0</b>guests</span><span id="kw" hidden><b id="k">0</b><span id="kt">of them kids</span></span><span><b id="s">2</b>seats, with the two of us</span></div>
     <form class="card" id="gate" hidden>
       <h2>Open the guest list</h2>
       <label for="g-pass">Passcode</label>
@@ -178,6 +182,7 @@ body:has(#gate:not([hidden])) :is(.tally,.pic,.hero figure,.bar,.end){display:no
           <div><label for="f-group">Family or group</label><select id="f-group"></select></div>
         </div>
         <div id="newwrap" hidden><label for="f-new">New group’s name</label><input type="text" id="f-new" maxlength="80" placeholder="For example, Coworkers"></div>
+        <label class="ck"><input type="checkbox" id="f-kid">This is a kid</label>
         <p class="note" id="warn" role="alert"></p>
         <button class="go" id="go">Add to the list</button>
       </fieldset>
@@ -210,6 +215,7 @@ body:has(#gate:not([hidden])) :is(.tally,.pic,.hero figure,.bar,.end){display:no
   <div><label for="e-name">Name</label><input type="text" id="e-name" maxlength="80" placeholder="Not known yet"></div>
   <div><label for="e-role">Who they are</label><input type="text" id="e-role" maxlength="80" placeholder="For example, Mom"></div>
   <div><label for="e-group">Family or group</label><select id="e-group"></select></div>
+  <label class="ck"><input type="checkbox" id="e-kid">This is a kid</label>
   <p class="note" id="ewarn" role="alert"></p>
   <div class="acts"><button class="save">Save</button><button type="button" id="cancel">Cancel</button><button type="button" class="del" id="del">Delete guest</button></div>
 </form></dialog>
@@ -297,6 +303,8 @@ const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:r
 const WHO={L:'Laura',C:'Cristian'},NEW='+new';
 let db=null,guests=[],loaded=false,filter='all',editing=null,warned='',undoFn=null,tt=0,fresh=new Set(),seatKey='';
 const rows=new Map(),grps=new Map();
+/* a kid is saved as "(kid)" at the end of "Who they are", so the Sheet needs no extra column */
+const KID=/\s*\(kid\)\s*$/i,pack=({kid,...d})=>({...d,role:(d.role+(kid?' (kid)':'')).trim()});
 const label=g=>g.name||g.role||'Guest';
 const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const NS='http://www.w3.org/2000/svg';
@@ -378,10 +386,10 @@ const hi=(id,on)=>{for(const s of $('garden').querySelectorAll('.seat'))if(s.dat
 
 function rowFor(id){
   let r=rows.get(id);if(r)return r;
-  const li=mk('li','g'),t=mk('button','t'),w=mk('span'),nm=mk('span','nm'),rl=mk('span','rl'),e=mk('button','e');
-  t.type=e.type='button';w.append(nm,rl);
+  const li=mk('li','g'),t=mk('button','t'),w=mk('span'),nm=mk('span','nm'),kd=mk('span','kid','Kid'),rl=mk('span','rl'),e=mk('button','e');
+  t.type=e.type='button';w.append(nm,kd,rl);
   t.append(sv('svg',{viewBox:'0 0 20 20','aria-hidden':'true'},[sv('circle',{cx:10,cy:10,r:9}),sv('path',{d:'M5.8 10.4l2.8 2.8 5.6-6'})]),w);
-  li.append(t,e);r={li,t,nm,rl,e,g:null};
+  li.append(t,e);r={li,t,nm,kd,rl,e,g:null};
   t.onclick=()=>{li.classList.remove('pop');void li.offsetWidth;li.classList.add('pop');flip([r.g],!r.g.on)};
   e.onclick=()=>openEdit(r.g);
   li.onpointerenter=()=>hi(id,true);li.onpointerleave=()=>hi(id,false);
@@ -395,16 +403,16 @@ function grpFor(side,name){
   grps.set(k,r);return r}
 const place=(box,kids)=>{kids.forEach((k,i)=>{if(box.children[i]!==k)box.insertBefore(k,box.children[i]||null)});while(box.children.length>kids.length)box.lastChild.remove()};
 
-const fits=(g,q)=>(filter==='all'||filter==='in'&&g.on||filter==='out'&&!g.on||filter==='un'&&!g.name&&g.on)&&(!q||plain(g.name+' '+g.role+' '+g.group).includes(q));
+const fits=(g,q)=>(filter==='all'||filter==='in'&&g.on||filter==='out'&&!g.on||filter==='un'&&!g.name&&g.on||filter==='kid'&&g.kid&&g.on)&&(!q||plain(g.name+' '+g.role+' '+g.group+(g.kid?' kid':'')).includes(q));
 const plain=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 
 function draw(){
-  const on=guests.filter(g=>g.on),un=on.filter(g=>!g.name).length,q=plain($('q').value.trim());
-  roll($('n'),on.length);roll($('s'),on.length+2);
+  const on=guests.filter(g=>g.on),un=on.filter(g=>!g.name).length,kids=on.filter(g=>g.kid).length,q=plain($('q').value.trim());
+  roll($('n'),on.length);roll($('s'),on.length+2);roll($('k'),kids);put($('kt'),kids===1?'of them a kid':'of them kids');$('kw').hidden=!kids;
   put($('mini'),plural(on.length,'guest'));
   put($('cap'),'One chair per guest. '+plural(Math.ceil((on.length)/10),'table')+' of ten would seat everyone invited.');
   garden();
-  [['all','Everyone',guests.length],['in','Invited',on.length],['out','Not invited',guests.length-on.length],['un','Needs a name',un]].forEach(([k,t,n],i)=>{
+  [['all','Everyone',guests.length],['in','Invited',on.length],['out','Not invited',guests.length-on.length],['kid','Kids',kids],['un','Needs a name',un]].forEach(([k,t,n],i)=>{
     let b=$('chips').children[i];if(!b){b=mk('button');b.type='button';b.onclick=()=>{filter=k;draw()};$('chips').append(b)}
     put(b,t+' '+n);b.setAttribute('aria-pressed',filter===k)});
   const live=new Set(guests.map(g=>g.id));for(const[id,r]of rows)if(!live.has(id)){r.li.remove();rows.delete(id)}
@@ -419,7 +427,7 @@ function draw(){
       let vis=0;
       place(r.ul,r.m.map(g=>{
         const w=rowFor(g.id);w.g=g;w.li.classList.toggle('on',g.on);w.t.setAttribute('aria-pressed',g.on);
-        put(w.nm,label(g));w.nm.classList.toggle('un',!g.name);put(w.rl,g.name?g.role:'');w.rl.hidden=!(g.name&&g.role);
+        put(w.nm,label(g));w.nm.classList.toggle('un',!g.name);w.kd.hidden=!g.kid;put(w.rl,g.name?g.role:'');w.rl.hidden=!(g.name&&g.role);
         if(w.was!==!!g.name){w.was=!!g.name;w.e.className='e'+(g.name?'':' add');w.e.replaceChildren(g.name?sv('svg',{viewBox:'0 0 16 16','aria-hidden':'true'},[sv('path',{d:'M2 14l.8-3.4L11 2.4l2.6 2.6-8.2 8.2z',fill:'none',stroke:'currentColor','stroke-width':1.6,'stroke-linejoin':'round'})]):'Add name')}
         w.e.setAttribute('aria-label',(g.name?'Edit ':'Add a name for ')+label(g));
         const f=fits(g,q);w.li.hidden=!f;vis+=f;return w.li}));
@@ -462,17 +470,17 @@ $('add').onsubmit=async ev=>{
   const dup=names.map(n=>guests.find(g=>g.name&&plain(g.name)===plain(n))).find(Boolean);
   if(dup&&warned!==raw){warned=raw;put($('warn'),dup.name+' is already on '+WHO[dup.side]+'’s side. Add again if this is someone else.');return}
   warned='';put($('warn'),'');
-  const t=Date.now(),made=names.map((name,i)=>({id:'n'+t.toString(36)+i+Math.random().toString(36).slice(2,6),d:{name,role:'',side,group,on:true,o:t+i,changed:0}}));
+  const t=Date.now(),made=names.map((name,i)=>({id:'n'+t.toString(36)+i+Math.random().toString(36).slice(2,6),d:{name,role:'',kid:$('f-kid').checked,side,group,on:true,o:t+i,changed:0}}));
   made.forEach(m=>fresh.add(m.id));$('go').disabled=true;filter='all';$('q').value='';
-  const ok=await all(made.map(m=>[m.id,r=>r.set(m.d)]));$('go').disabled=false;
+  const ok=await all(made.map(m=>[m.id,r=>r.set(pack(m.d))]));$('go').disabled=false;
   if(!ok)return;
-  petals();$('f-name').value='';
+  petals();$('f-name').value='';$('f-kid').checked=false;
   if(!$('newwrap').hidden){$('f-new').value='';fillGroups();$('f-group').value=group;fillGroups()}
   $('f-name').focus({preventScroll:true});
   say((made.length===1?names[0]:made.length+' guests')+' added to '+WHO[side]+'’s side',()=>all(made.map(m=>[m.id,r=>r.delete()])))};
 
 function openEdit(g){
-  editing=g;$('e-name').value=g.name;$('e-role').value=g.role;put($('dt'),g.name?'Edit guest':'Add a name');put($('ewarn'),g.name?'':label(g)+', '+g.group);
+  editing=g;$('e-name').value=g.name;$('e-role').value=g.role;$('e-kid').checked=g.kid;put($('dt'),g.name?'Edit guest':'Add a name');put($('ewarn'),g.name?'':label(g)+', '+g.group);
   $('e-group').dataset.sig='';options($('e-group'),['L','C'].flatMap(s=>groupsOf(s).map(n=>[s+'|'+n,WHO[s]+': '+n])),g.side+'|'+g.group);
   $('dlg').showModal();$('e-name').focus()}
 $('cancel').onclick=()=>$('dlg').close();
@@ -480,11 +488,11 @@ $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 $('ed').onsubmit=e=>{
   e.preventDefault();const name=$('e-name').value.trim(),role=$('e-role').value.trim(),v=$('e-group').value,i=v.indexOf('|');
   if(!name&&!role){put($('ewarn'),'Fill in a name, or who they are.');return}
-  const g=editing,d={name,role,side:v.slice(0,i),group:v.slice(i+1)};$('dlg').close();
-  if(['name','role','side','group'].every(k=>g[k]===d[k]))return;
-  const old={name:g.name,role:g.role,side:g.side,group:g.group};
-  say(label(d)+' saved',()=>all([[g.id,r=>r.update(old)]]));all([[g.id,r=>r.update(d)]])};
-$('del').onclick=()=>{const{id,...d}=editing;$('dlg').close();say(label(d)+' deleted',()=>all([[id,r=>r.set(d)]]));all([[id,r=>r.delete()]])};
+  const g=editing,d={name,role,kid:$('e-kid').checked,side:v.slice(0,i),group:v.slice(i+1)};$('dlg').close();
+  if(['name','role','kid','side','group'].every(k=>g[k]===d[k]))return;
+  const old={name:g.name,role:g.role,kid:g.kid,side:g.side,group:g.group};
+  say(label(d)+' saved',()=>all([[g.id,r=>r.update(pack(old))]]));all([[g.id,r=>r.update(pack(d))]])};
+$('del').onclick=()=>{const{id,...d}=editing;$('dlg').close();say(label(d)+' deleted',()=>all([[id,r=>r.set(pack(d))]]));all([[id,r=>r.delete()]])};
 
 $('copy').onclick=async()=>{
   const text=['L','C'].map(s=>WHO[s]+'’s side\n'+groupsOf(s).map(n=>{const m=guests.filter(g=>g.on&&g.side===s&&g.group===n);return m.length?n+': '+m.map(g=>g.name||label(g)+' (name needed)').join(', '):''}).filter(Boolean).join('\n')).join('\n\n');
@@ -498,7 +506,7 @@ $('copy').onclick=async()=>{
     if(s.metadata.fromCache&&!s.docs.length)return;
     clearTimeout(slow);
     const str=x=>typeof x==='string'?x:'';
-    guests=s.docs.map(d=>{const x=d.data();return{id:d.id,name:str(x.name),role:str(x.role),side:x.side==='C'?'C':'L',group:str(x.group)||'Guests',on:x.on!==false,o:+x.o||0,changed:+x.changed||0}}).sort((a,b)=>a.o-b.o||(a.id<b.id?-1:1));
+    guests=s.docs.map(d=>{const x=d.data();return{id:d.id,name:str(x.name),role:str(x.role).replace(KID,''),kid:KID.test(str(x.role)),side:x.side==='C'?'C':'L',group:str(x.group)||'Guests',on:x.on!==false,o:+x.o||0,changed:+x.changed||0}}).sort((a,b)=>a.o-b.o||(a.id<b.id?-1:1));
     if(!s.metadata.fromCache){loaded=true;$('fs').disabled=false}
     draw()
   },()=>{clearTimeout(slow);$('fs').disabled=true;$('state').hidden=false;put($('state'),'The connection to the list was lost. Reload the page to continue.')})
