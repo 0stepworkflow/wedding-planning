@@ -164,7 +164,7 @@ footer p+p{margin-top:8px}
 </header>
 
 <nav class="nav" aria-label="Sections"><div class="wrap">
- <a href="#venue">Venue</a><a href="#quote">Our contract</a><a href="#food">Food</a><a href="#drinks">Drinks</a><a href="#vendors">Vendors</a><a href="#packages">Packages</a><a href="#timeline">Timeline</a><a href="#ask">Questions</a>
+ <a href="#venue">Venue</a><a href="#quote">Our contract</a><a href="#food">Food</a><a href="#drinks">Drinks</a><a href="#vendors">Vendors</a><a href="#packages">Packages</a><a href="#insurance">Insurance</a><a href="#timeline">Timeline</a><a href="#ask">Questions</a>
 </div></nav>
 
 <main>
@@ -241,14 +241,33 @@ footer p+p{margin-top:8px}
  </div>
 </section>
 
-<section id="timeline">
+<section id="insurance">
+ <div class="wrap">
+  <div class="head"><h2>Wedding insurance</h2><p>We're looking for about $30,000 of cancellation coverage. Iron Manor recommends insurance but doesn't require it, and it doesn't refund cancellations for any reason.</p></div>
+  <div class="grid g3" id="insr"></div>
+  <div class="grid g2" style="margin-top:24px">
+   <div class="card"><h3>Usually covered</h3><ul class="ticks" id="cov"></ul></div>
+   <div class="card"><h3>Usually not covered</h3><ul class="ticks" id="nocov"></ul></div>
+  </div>
+  <div class="grid g2" style="margin-top:24px">
+   <div class="card"><h3>Ask every company</h3><ol class="q" id="insq" style="font-size:.9375rem"></ol></div>
+   <div class="grid" style="align-content:start">
+    <div class="note"><b>Why $30,000:</b> at 100 guests, the venue comes to about $22,735 once the deposit is back. That leaves about $7,265 for costs outside the venue, like attire, rings and the honeymoon.</div>
+    <div class="note"><b>Buy it soon:</b> problems we know about before buying aren't covered. Weather coverage has to be bought ahead too, 7 to 15 days before depending on the company.</div>
+    <div class="note"><b>These are starting prices, not quotes.</b> None of the three lists a price for $30,000, so expect to pay more. Policies differ, so check the final wording before buying.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="timeline" class="tint">
  <div class="wrap">
   <div class="head"><h2>After we book</h2><p>A Walters Wedding Planner contacts you within 48 hours of booking and handles every vendor. Dates are approximate, counted back from May 20.</p></div>
   <ol class="tl" id="tl" style="list-style:none;padding:0;margin:0"></ol>
  </div>
 </section>
 
-<section id="ask" class="tint">
+<section id="ask">
  <div class="wrap">
   <div class="head"><h2>Questions for Brittney</h2><p>Answers from the Dec 21 call and the contract, plus what's still open. Call or text 832-529-1455.</p></div>
   <ol class="q" id="qs"></ol>
@@ -259,7 +278,7 @@ footer p+p{margin-top:8px}
 <footer>
  <div class="wrap">
   <p>Brittney Sunday, Wedding Specialist: 832-529-1455. Walters concierge: (972) 317-7464, concierge@waltersweddingestates.com.</p>
-  <p>Sources: The signed contract (Dec 22, 2026), Brittney's Dec 18 email and proposals, the Iron Manor brochure (Nov 15, 2025), pricing guide (July 1, 2026), catering and beverage menu (Jan 19, 2026), The Design Haus price guide, the Walters planning timeline, waltersweddingestates.com and each vendor's site. Prices are subject to change.</p>
+  <p>Sources: The signed contract (Dec 22, 2026), Brittney's Dec 18 email and proposals, the Iron Manor brochure (Nov 15, 2025), pricing guide (July 1, 2026), catering and beverage menu (Jan 19, 2026), The Design Haus price guide, the Walters planning timeline, Wedsure's sample policy, Progressive, Event Helper and CNBC Select on insurance (checked Dec 25, 2026), waltersweddingestates.com and each vendor's site. Prices are subject to change.</p>
  </div>
 </footer>
 
@@ -315,7 +334,16 @@ $('#vend').innerHTML=V.map(v=>`<div class="card"><p class="what">${v.w}</p><h3>$
 $('#pk').innerHTML=[['Table linens','Any color plus 1 luxe linen','Any color'],['Planning services',1,1],['DJ',1,1],['Stationery and goods',1,1],['Suit and tux',1,1],['Floral',1,1],['Cake or desserts',1,1],['Photography',1,1],['Videography',1,0],['Uplighting',1,0],['Halo photo booth',1,0],['Valet',1,0],['Luxury exit vehicle',1,0]].map(([t,...v])=>`<tr><td>${t}</td>${v.map(x=>`<td>${x===1?yes:x===0?no:x}</td>`).join('')}</tr>`).join('');
 $('#ex').innerHTML=[['Example 1 · $10,000','Cake $1,500, DJ $1,500, floral $3,000, photo $2,500, photo booth $750, uplighting $750'],['Example 2 · $9,550, saves $3,700','DJ, stationery, floral, suit and tux, cake, photography: the Exceptional bundle'],['Example 3 · $7,600','Cake $1,500, DJ $1,500, floral $1,600, photo $2,500, dancing on a cloud $500']].map(([h,p])=>`<div class="card"><h3>${h}</h3><p class="small muted">${p}</p></div>`).join('');
 
-$('#tl').innerHTML=[['1 week in','Planning team says hello',0],['2 to 4 weeks in','Vision meeting with your planner',0],['1 month in','Florist reaches out',0],['About Jan 20','Suit or tux style due',0],['About Feb 17','Planning meeting: finalize food, bar and cake',0],['By Feb 19','Decide how to spend the $5,550 vendor minimum',1],['About Mar 31','DJ, officiant and photographer assigned',0],['By Apr 20','Finals meeting and final guest count',1],['Week of','1-hour rehearsal',0],['May 20, 2027','Get married',1]].map(([t,b,h])=>`<li class="${h?'hot':''}"><time>${t}</time><b>${b}</b></li>`).join('');
+$('#insr').innerHTML=[
+ {w:'Suggested by Brittney',n:'Wedsure',p:'From $128',d:['Covers a layoff that happens after we buy','Covers deposits if a vendor goes out of business','Liability plans include host liquor liability','1-800-364-2433'],l:[['Website','https://www.wedsure.com/wedding-cancellation-insurance/'],['Sample policy','https://www.wedsure.com/wp-content/uploads/2026/08/WedsureSamplePolicy-2025.pdf']]},
+ {w:'Suggested by Brittney',n:'WedSafe',p:'About $75 to $550+',d:['Price range is from a review, not WedSafe','Up to 15% off with liability added','A $25 deductible per category may apply','Policy wording not checked yet'],l:[['Website','https://www.wedsafe.com/']]},
+ {w:'Through Event Helper',n:'Progressive',p:'From about $283',d:['Sold by Event Helper, not insured by Progressive','5% off for buying through Progressive','Limits up to $100,000','1-855-877-8885'],l:[['Website','https://www.progressive.com/event-insurance/']]}
+].map(v=>`<div class="card"><p class="what">${v.w}</p><h3>${v.n}</h3><p class="price">${v.p}</p><ul class="ticks">${li(v.d)}</ul><div class="links">${v.l.map(chip).join('')}</div></div>`).join('');
+$('#cov').innerHTML=li(['Serious illness, injury or a death in the couple or close family','Extreme weather, like a hurricane or tornado','The venue closing or becoming unusable','A vendor going out of business']);
+$('#nocov').innerHTML=li(['Changing our minds','Running short on money','Problems or health conditions we already knew about','Ordinary rain','COVID and other outbreaks (Progressive; ask the others)']);
+$('#insq').innerHTML=['What does $30,000 of cancellation coverage cost, with and without $1 million of liability?','Is the $14,000 we already paid covered?','If we cancel, we owe 90% of the contract. Is the part we haven\'t paid yet covered?','What\'s the deductible, and which insurer backs the policy?','Is a layoff covered?','Can we see a sample policy first?'].map(x=>`<li>${x}</li>`).join('');
+
+$('#tl').innerHTML=[['Now','Get quotes and buy wedding insurance',1],['1 week in','Planning team says hello',0],['2 to 4 weeks in','Vision meeting with your planner',0],['1 month in','Florist reaches out',0],['About Jan 20','Suit or tux style due',0],['About Feb 17','Planning meeting: finalize food, bar and cake',0],['By Feb 19','Decide how to spend the $5,550 vendor minimum',1],['About Mar 31','DJ, officiant and photographer assigned',0],['By Apr 20','Finals meeting and final guest count',1],['Week of','1-hour rehearsal',0],['May 20, 2027','Get married',1]].map(([t,b,h])=>`<li class="${h?'hot':''}"><time>${t}</time><b>${b}</b></li>`).join('');
 
 $('#qs').innerHTML=[
  ['Can Laura\'s mom make the elote?','Gray area, not a yes yet. Homemade food needs signage saying where it came from, and we take on the liability. The planner explains the paperwork.'],
