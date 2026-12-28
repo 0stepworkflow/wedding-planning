@@ -1,1 +1,3 @@
 .DS_Store
+# Vendor quotes stay on this Mac: this repo is public.
+/quotes/
