@@ -4,7 +4,7 @@ Our guest list site: https://0stepworkflow.github.io/wedding-planning/
 
 Our wedding hub, with links and due dates: https://0stepworkflow.github.io/wedding-planning/hub/
 
-The hub, `payment-plan/`, `venue-comparison/`, `venue-board/`, `tour-prep/` and `vendors/` are locked with the guest list's passcode. Each `content.bin` is scrambled; its key is the `hub-key` row in the private Sheet, and edits save as `hub-` rows there. The readable pages are in `quotes/site/` (not in Git): edit those, then run `node build-hub.mjs`. Never commit readable copies. `iron-manor/` has no passcode.
+The hub, `payment-plan/`, `venue-comparison/`, `venue-board/`, `tour-prep/`, `vendors/` and `save-the-date/` are locked with the guest list's passcode. Each `content.bin` is scrambled; its key is the `hub-key` row in the private Sheet, and edits save as `hub-` rows there. The readable pages are in `quotes/site/` (not in Git): edit those, then run `node build-hub.mjs`. Never commit readable copies. `iron-manor/` has no passcode.
 
 - **Pushing `main` publishes the site.** `index.html` is built: edit `guest-list-site/`, then run `python3 build-pages.py`.
 - The guest list lives in a private Google Sheet, "Wedding guest list". The page reads and saves it through the Sheet's script and asks for a passcode once per device.
