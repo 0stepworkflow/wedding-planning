@@ -1,0 +1,122 @@
+<style>
+.tabs{display:flex;gap:6px;margin-top:18px}
+.tabs button{min-height:46px;padding:0 18px;border-radius:23px;border:1.5px solid #2b3c6073;background:none;font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+body:not(.inv) #inv,body.inv :is(#list,.bar,.end,#add,.hero figure,.pic){display:none!important}
+body.inv .hero>div{grid-template-columns:minmax(0,1fr)}
+body:has(#gate:not([hidden])) :is(.tabs,#inv){display:none!important}
+#inv{padding:0 max(5vw,16px) 72px;background:var(--lf)}
+#inv>*{max-width:1240px;margin-inline:auto}
+#inv h2{font-size:clamp(28px,3.4vw,40px);padding-top:36px}
+#inv h3{font-size:20px;margin:0;font-weight:700}
+.i-top{max-width:68ch!important;margin:8px 0 0!important}
+@media(min-width:1380px){.i-top{margin-inline:auto!important;max-width:1240px!important}}
+.i-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;background:var(--paper);border-radius:16px;padding:18px;margin-top:22px!important}
+.i-info h3{grid-column:1/-1}
+.i-bar{position:sticky;top:0;z-index:5;background:var(--lf);padding:12px 0;margin-top:18px!important;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.i-bar .mini{margin-right:auto}.i-bar small{font-size:14px;color:var(--soft)}
+.i-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:16px;align-items:start}
+.i-card{background:var(--paper);border-radius:16px;padding:18px;border:2px solid #0000;display:grid;gap:14px}
+.i-card.ok{border-color:#3f7d4e}
+.i-card p{margin:0}
+.i-q{background:#fff3cf;border-radius:10px;padding:10px 12px;font-size:15px}
+.i-who{gap:6px}
+.i-who li{display:flex;border:1.5px solid var(--line);border-radius:12px}
+.i-who button{border:0;background:none;min-height:44px;padding:0 10px;text-align:left;line-height:1.2}
+.i-who li.need{background:#fff3cf;border-color:#e3c25a}
+.i-who .x{padding:0 12px;font-size:18px;color:var(--soft)}
+.i-who small{display:block;color:var(--soft);font-size:13px}
+.i-act{display:flex;gap:10px;flex-wrap:wrap}
+.i-act button{min-height:46px;border-radius:12px;padding:0 16px;font-weight:700;border:1.5px solid var(--line);background:none}
+.i-act .rd{flex:1;background:var(--gold);color:var(--goldink);border-color:var(--gold)}
+.ok .i-act .rd{background:#e4f1e6;border-color:#3f7d4e;color:#22502d}
+.i-warn{color:#a3290f;font-weight:500;font-size:14px}.i-warn:empty{display:none}
+#i-loose{background:#fff3cf;border-radius:16px;padding:18px;margin-bottom:16px!important}
+#i-loose ul{margin-top:12px}#i-loose li button{min-height:46px;border-radius:12px;border:1.5px solid #e3c25a;background:var(--paper);padding:6px 14px;text-align:left}
+#i-loose small{display:block;color:var(--soft)}
+@media(max-width:640px){.i-bar .mini{flex-basis:100%}}
+</style>
+<section id="inv" aria-labelledby="i-h">
+  <h2 id="i-h">Invitations</h2>
+  <p class="i-top">Each box is one card. Check the name to print, choose a language, and make sure the right people are on it. Then mark it ready.</p>
+  <div class="i-info"><h3>On every card</h3>
+    <div><label for="i-rsvp">RSVP phone number or link</label><input type="text" id="i-rsvp" maxlength="200" placeholder="Not decided yet"></div>
+    <div><label for="i-dress">Dress code</label><input type="text" id="i-dress" maxlength="200" placeholder="For example, Semi-formal"></div>
+    <div><label for="i-registry">Registry link</label><input type="text" id="i-registry" maxlength="200" inputmode="url" placeholder="Not decided yet"></div></div>
+  <div class="i-bar"><span class="mini" id="i-n" role="status"></span><small id="isync"></small><div class="chips" id="i-chips" role="group" aria-label="Show"></div></div>
+  <div id="i-loose" hidden><h3></h3><p class="note">Tap a name to give them their own card. To put them on a card that’s already here, use “Add someone” on that card.</p><ul></ul></div>
+  <div class="i-grid" id="i-grid"></div>
+</section>
+<script>
+/* One row in the Sheet per card, with an ID starting "hub-inv-c-" so the guest list and hub skip it.
+   Name = name to print. Who they are = "Invitation <en|es|?> | <open question>". Family or group = guest IDs. Invited = ready. */
+{
+const $=i=>document.getElementById(i),WHO={L:'Laura',C:'Cristian'},C='hub-inv-c-',MAX=200;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(t==='button')e.type='button';return e};
+const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
+let guests=new Map(),cards=[],view='all';const boxes=new Map();
+const parse=(id,v)=>{const m=String(v.role).match(/^Invitation (en|es|\?)(?: \| (.*))?$/s)||[];
+  return{id,name:v.name,lang:m[1]==='?'?'':m[1]||'',ask:m[2]||'',ids:v.group.split(' ').filter(x=>guests.has(x)),ready:v.on,side:v.side,o:v.o}};
+const role=(lang,ask)=>'Invitation '+(lang||'?')+(ask?' | '+ask:'');
+const label=g=>g.name||g.role||'Guest',coming=c=>c.ids.filter(i=>guests.get(i).on);
+const save=(id,v)=>INV.update(id,{...v,changed:Date.now()}).then(()=>true,()=>false);
+const fresh=(ids,side)=>INV.set(C+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+  {name:ids.map(i=>guests.get(i).name).filter(Boolean).join(' & '),role:role('',''),group:ids.join(' '),side,on:false,o:Date.now(),changed:Date.now()}).catch(()=>{});
+/* keep what someone is typing, or what failed to save, instead of the copy from the Sheet */
+const fill=(i,v)=>{if(document.activeElement!==i&&!i.dataset.bad&&i.value!==v)i.value=v};
+const keep=(i,p)=>{i.dataset.bad=1;return p.then(ok=>{if(ok)delete i.dataset.bad})};
+
+function box(id){
+  let b=boxes.get(id);if(b)return b;
+  const d=el('div','i-card'),nl=el('label','','Name on the card'),n=el('input'),q=el('p','i-q'),seg=el('div','seg'),ll=el('label','','Language'),ul=el('ul','i-who'),w=el('div'),wl=el('label'),
+    add=el('select'),act=el('div','i-act'),rd=el('button','rd'),rm=el('button','','Remove card'),warn=el('p','i-warn');
+  n.type='text';n.maxLength=80;n.id=id+'-n';nl.htmlFor=n.id;n.placeholder='For example, The Smiths';warn.setAttribute('role','alert');
+  const nw=el('div');nw.append(nl,n);
+  const lang={};for(const[k,t]of[['en','English'],['es','Spanish']]){const l=el('label'),r=el('input');r.type='radio';r.name=id+'-l';r.onchange=()=>{put(warn,'');save(id,{role:role(k,b.c.ask)})};l.append(r,t);seg.append(l);lang[k]=r}
+  seg.setAttribute('role','radiogroup');seg.setAttribute('aria-label','Language');const lw=el('div');ll.setAttribute('aria-hidden','true');lw.append(ll,seg);
+  add.setAttribute('aria-label','Add someone to this card');w.append(wl,ul);act.append(rd,rm);
+  d.append(q,nw,lw,w,add,warn,act);
+  n.onchange=()=>{put(warn,'');keep(n,save(id,{name:n.value.trim()}))};
+  add.onchange=()=>{const g=add.value;add.value='';if(!g)return;
+    const ids=[...b.c.ids.filter(x=>x!==g),g];if(ids.join(' ').length>MAX){put(warn,'This card is full. Put the rest of the family on a second card.');return}
+    put(warn,'');const from=cards.find(c=>c.id!==id&&c.ids.includes(g));
+    if(from)save(from.id,{group:from.ids.filter(x=>x!==g).join(' ')});save(id,{group:ids.join(' ')})};
+  rd.onclick=()=>{const c=b.c,name=n.value.trim();
+    if(!c.ready){const miss=[!name&&'a name',!c.lang&&'a language',!coming(c).length&&'at least one guest'].filter(Boolean);if(miss.length){put(warn,'This card still needs '+miss.join(' and ')+'.');return}}
+    put(warn,'');save(id,{on:!c.ready})};
+  rm.onclick=()=>{if(b.c.ids.length&&!confirm('Remove this card? The people on it stay on the guest list and go back to “not on a card yet.”'))return;INV.drop(id).catch(()=>{})};
+  b={d,n,q,lang,ul,wl,add,rd,rm};boxes.set(id,b);return b}
+
+function draw(){
+  const live=new Set(cards.map(c=>c.id));for(const[id,b]of boxes)if(!live.has(id)){b.d.remove();boxes.delete(id)}
+  const on=[...guests].filter(([,g])=>g.on),held=new Set(cards.flatMap(c=>c.ids)),loose=on.filter(([id])=>!held.has(id)),done=cards.filter(c=>c.ready).length;
+  put($('i-n'),done+' of '+cards.length+' cards ready');put($('t-inv'),'Invitations'+(cards.length?' '+done+'/'+cards.length:''));
+  const views=[['all','All',()=>true],['todo','Still to do',c=>!c.ready],['L','Laura’s side',c=>c.side==='L'],['C','Cristian’s side',c=>c.side==='C']];
+  views.forEach(([k,t,f],i)=>{let b=$('i-chips').children[i];if(!b){b=el('button');b.onclick=()=>{view=k;draw()};$('i-chips').append(b)}put(b,t+' '+cards.filter(f).length);b.setAttribute('aria-pressed',view===k)});
+  $('i-loose').hidden=!loose.length;put($('i-loose').firstElementChild,loose.length+(loose.length===1?' guest isn’t':' guests aren’t')+' on a card yet');
+  $('i-loose').lastElementChild.replaceChildren(...loose.map(([id,g])=>{const li=el('li'),b=el('button','',label(g));b.append(el('small','',g.group));b.onclick=()=>{b.disabled=true;fresh([id],g.side)};li.append(b);return li}));
+  const people=on.map(([id,g])=>[id,label(g)+' ('+g.group+')']),f=views.find(v=>v[0]===view)[2];
+  cards.forEach((c,i)=>{
+    const b=box(c.id);b.c=c;if($('i-grid').children[i]!==b.d)$('i-grid').insertBefore(b.d,$('i-grid').children[i]||null);
+    b.d.hidden=!f(c);b.d.classList.toggle('ok',c.ready);fill(b.n,c.name);b.q.hidden=!c.ask||c.ready;put(b.q,c.ask);
+    for(const k in b.lang)b.lang[k].checked=c.lang===k;
+    const seats=coming(c);put(b.wl,seats.length+(seats.length===1?' seat':' seats'));
+    const sig=JSON.stringify(seats.map(x=>[x,guests.get(x).name,guests.get(x).role]));
+    if(b.sig!==sig){b.sig=sig;b.ul.replaceChildren(...seats.map(x=>{const g=guests.get(x),li=el('li',g.name?'':'need'),t=el('button','',label(g)),r=el('button','x','×');
+      t.setAttribute('aria-label',(g.name?'Edit ':'Add a name for ')+label(g));if(!g.name)t.append(el('small','','Add name'));t.onclick=()=>dispatchEvent(new CustomEvent('edit-guest',{detail:x}));
+      r.setAttribute('aria-label','Take '+label(g)+' off this card');r.onclick=()=>save(c.id,{group:b.c.ids.filter(y=>y!==x).join(' ')});li.append(t,r);return li}))}
+    const ps=JSON.stringify([people,c.ids]);if(b.ps!==ps&&document.activeElement!==b.add){b.ps=ps;const o=(v,t)=>{const e=el('option','',t);e.value=v;return e};
+      b.add.replaceChildren(o('','Add someone…'),...people.filter(([x])=>!c.ids.includes(x)).map(([x,t])=>o(x,t)))}
+    put(b.rd,c.ready?'✓ Ready (tap to change)':'Mark ready');b.rd.setAttribute('aria-pressed',c.ready);b.rm.hidden=c.ready})}
+
+for(const[k,t]of[['rsvp','RSVP'],['dress','Dress code'],['registry','Registry link']]){const i=$('i-'+k);
+  i.onchange=()=>keep(i,INV.set('hub-inv-info-'+k,{name:i.value.trim(),role:'On every card: '+t,group:'',side:'L',on:true,o:800000,changed:Date.now()}).then(()=>true,()=>false))}
+INV.on((g,rows)=>{guests=g;
+  cards=[...rows].filter(([id])=>id.startsWith(C)).map(([id,v])=>parse(id,v)).sort((a,b)=>a.o-b.o);
+  for(const k of['rsvp','dress','registry'])fill($('i-'+k),rows.get('hub-inv-info-'+k)?.name||'');
+  draw()});
+const go=()=>{const v=location.hash==='#invitations';document.body.classList.toggle('inv',v);$('t-list').setAttribute('aria-pressed',!v);$('t-inv').setAttribute('aria-pressed',v)};
+$('t-list').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);go()};$('t-inv').onclick=()=>{location.hash='invitations'};
+addEventListener('hashchange',go);go();
+}
+</script>

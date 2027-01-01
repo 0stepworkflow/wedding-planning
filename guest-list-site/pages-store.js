@@ -5,11 +5,14 @@
   let server=null,queue=[],sending=[],busy=false,sends=0,pass=localStorage.getItem(PASS)||'',timer=0;
   const subs=[],$=i=>document.getElementById(i);
   const put=(m,op)=>{if(op.type==='delete')m.delete(op.id);else if(op.type==='set')m.set(op.id,op.value);else if(m.has(op.id))m.set(op.id,{...m.get(op.id),...op.value})};
-  const view=()=>{const m=new Map(server);for(const op of[...sending,...queue])put(m,op);for(const id of[...m.keys()])if(id===KEY||id.startsWith('hub-'))m.delete(id);return m};
-  let last='';
-  const tell=()=>{if(!server)return;const m=view(),sig=JSON.stringify([...m]);if(sig===last)return;last=sig;
+  const full=()=>{const m=new Map(server);for(const op of[...sending,...queue])put(m,op);return m};
+  const view=()=>{const m=full();for(const id of[...m.keys()])if(id===KEY||id.startsWith('hub-'))m.delete(id);return m};
+  let last='',lastInv='';const invSubs=[];
+  /* the invitation cards: rows whose ID starts with "hub-inv-" */
+  const tellInv=()=>{const g=view(),c=new Map([...full()].filter(([id])=>id.startsWith('hub-inv-'))),sig=JSON.stringify([[...g],[...c]]);if(sig===lastInv)return;lastInv=sig;invSubs.forEach(f=>f(g,c))};
+  const tell=()=>{if(!server)return;tellInv();const m=view(),sig=JSON.stringify([...m]);if(sig===last)return;last=sig;
     const s={metadata:{fromCache:false},docs:[...m].map(([id,v])=>({id,data:()=>v}))};subs.forEach(f=>f(s))};
-  const status=t=>{$('sync').textContent=t};
+  const status=t=>{$('sync').textContent=t;if($('isync'))$('isync').textContent=t};
   async function call(ops,code=pass){
     const r=await fetch(SHEET_URL,{method:'POST',body:JSON.stringify({passcode:code,ops}),signal:AbortSignal.timeout(40000)});
     if(!r.ok)throw{code:'unavailable'};
@@ -67,6 +70,7 @@
     $('ln').onclick=done}
 
   const doc=p=>{const id=p.split('/')[1];return{set:v=>send(id,'set',v),update:v=>send(id,'update',v),delete:()=>send(id,'delete')}};
+  window.INV={on:f=>{invSubs.push(f);if(server){lastInv='';tellInv()}},set:(id,v)=>send(id,'set',v),update:(id,v)=>send(id,'update',v),drop:id=>send(id,'delete')};
   window.claude={use:async()=>({doc,collection:()=>({limit:()=>({onSnapshot:f=>{subs.push(f);last='';tell()}})})})};
   $('gate').onsubmit=e=>{e.preventDefault();const c=$('g-pass').value.trim();if(c)unlock(c,true);else $('gw').textContent='Type the passcode first.'};
   if(pass)unlock(pass);else $('gate').hidden=false;

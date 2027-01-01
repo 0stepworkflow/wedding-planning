@@ -414,6 +414,7 @@ $('add').onsubmit=async ev=>{
   $('f-name').focus({preventScroll:true});
   say((made.length===1?names[0]:made.length+' guests')+' added to '+WHO[side]+'’s side',()=>all(made.map(m=>[m.id,r=>r.delete()])))};
 
+addEventListener('edit-guest',e=>{const g=guests.find(x=>x.id===e.detail);if(g)openEdit(g)});
 function openEdit(g){
   editing=g;$('e-name').value=g.name;$('e-role').value=g.role;setAge('e',g.age);put($('dt'),g.name?'Edit guest':'Add a name');put($('ewarn'),g.name?'':label(g)+', '+g.group);
   $('e-group').dataset.sig='';options($('e-group'),['L','C'].flatMap(s=>[...groupsOf(s).map(n=>[s+'|'+n,WHO[s]+': '+n]),[s+'|'+NEW,WHO[s]+': New family or group…']]),g.side+'|'+g.group);

@@ -36,4 +36,8 @@ sub('Loading the guest list…','The guest list opens with your passcode.')
 sub('The list is taking longer than usual. Check your connection, and it will appear here.','The guest list opens with your passcode.')
 sub('You may need edit access, or a better connection.','Check your connection and try again.')
 sub('<script>\n{\nconst $=','<script>\nconst SHEET_URL='+json.dumps(url)+',PHOTO_V='+json.dumps(hashlib.sha256((d/'photo.bin').read_bytes()).hexdigest()[:8])+';\n'+(s/'pages-store.js').read_text()+'</script>\n<script>\n{\nconst $=')
+# the invitation cards: a second view, only on the website
+sub('    <picture class="pic"','''    <div class="tabs" role="group" aria-label="View"><button type="button" id="t-list" aria-pressed="true">Guest list</button><button type="button" id="t-inv" aria-pressed="false">Invitations</button></div>
+    <picture class="pic"''')
+sub('</body>',(s/'invitations.html').read_text()+'</body>')
 (d/'index.html').write_text(page)
