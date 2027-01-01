@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our wedding</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gloock&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1f5fb4;color:#fff;font:16px/1.5 Figtree,system-ui,sans-serif;padding:24px}
+main{width:100%;max-width:380px}h1{font:400 2.4rem/1.08 Gloock,Georgia,serif;margin:0 0 20px}
+label{display:block;font-weight:600;margin-bottom:6px}p{margin:10px 0}#why{color:#ffe08a;font-weight:600;min-height:1.5em}
+input,button{width:100%;min-height:48px;border-radius:12px;border:0;font:600 16px Figtree,system-ui,sans-serif;padding:0 14px}
+input{background:#fff;color:#1b2233}button{background:#ffe08a;color:#1b2233;cursor:pointer}button:disabled{opacity:.7}
+:focus-visible{outline:3px solid #eda100;outline-offset:3px}
+</style>
+</head>
+<body><main><h1>Our wedding</h1>
+<p id="wait">Opening…</p>
+<form id="gate" hidden><label for="pass">Passcode</label><input type="password" id="pass" autocomplete="current-password" autocapitalize="none">
+<p>It’s the same passcode as the guest list. You only enter it once on each device.</p><p id="why" role="alert"></p><button id="go">Open</button></form></main>
+<script src="../hub/shared.js?v=a494eb4f"></script>
+<script>HUB.start('content.bin?v=e506f4df')</script>
+</body>
+</html>

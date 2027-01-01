@@ -254,7 +254,7 @@ const SHEET_URL="https://script.google.com/macros/s/AKfycbx5UOPBWEN6m0bantr6hNbT
   let server=null,queue=[],sending=[],busy=false,sends=0,pass=localStorage.getItem(PASS)||'',timer=0;
   const subs=[],$=i=>document.getElementById(i);
   const put=(m,op)=>{if(op.type==='delete')m.delete(op.id);else if(op.type==='set')m.set(op.id,op.value);else if(m.has(op.id))m.set(op.id,{...m.get(op.id),...op.value})};
-  const view=()=>{const m=new Map(server);for(const op of[...sending,...queue])put(m,op);m.delete(KEY);return m};
+  const view=()=>{const m=new Map(server);for(const op of[...sending,...queue])put(m,op);for(const id of[...m.keys()])if(id===KEY||id.startsWith('hub-'))m.delete(id);return m};
   let last='';
   const tell=()=>{if(!server)return;const m=view(),sig=JSON.stringify([...m]);if(sig===last)return;last=sig;
     const s={metadata:{fromCache:false},docs:[...m].map(([id,v])=>({id,data:()=>v}))};subs.forEach(f=>f(s))};
