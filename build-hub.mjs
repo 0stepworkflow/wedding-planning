@@ -9,7 +9,7 @@ const url=readFileSync(at('guest-list-site/sheet-url.txt'),'utf8').trim();
 const js=readFileSync(at('hub/shared.js'),'utf8').replace(/URL_='[^']*'/,()=>`URL_='${url}'`);
 writeFileSync(at('hub/shared.js'),js);
 const v=b=>createHash('sha256').update(b).digest('hex').slice(0,8);
-for(const d of ['hub','payment-plan','venue-comparison','venue-board','tour-prep']){
+for(const d of ['hub','payment-plan','venue-comparison','venue-board','tour-prep','vendors']){
   const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',key,iv);
   const bin=Buffer.concat([iv,c.update(readFileSync(at(`quotes/site/${d}.html`))),c.final(),c.getAuthTag()]);
   mkdirSync(at(d),{recursive:true});writeFileSync(at(`${d}/content.bin`),bin);

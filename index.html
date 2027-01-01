@@ -172,7 +172,7 @@ body:has(#gate:not([hidden])) :is(.tally,.pic,.hero figure,.bar,.end){display:no
 <header class="hero"><div>
   <div>
     <h1>Laura &amp; Cristian’s guest list</h1>
-    <div class="tabs" role="group" aria-label="View"><button type="button" id="t-list" aria-pressed="true">Guest list</button><button type="button" id="t-inv" aria-pressed="false">Invitations</button></div>
+    <div class="tabs" role="group" aria-label="View"><button type="button" id="t-list" aria-pressed="true">Guest list</button><button type="button" id="t-inv" aria-pressed="false">Invitations</button><a href="hub/">Wedding hub</a></div>
     <picture class="pic" id="pic" hidden></picture>
     <div class="tally" aria-live="polite"><span><b id="n">0</b>guests</span><span id="kw" hidden><b id="k">0</b><span id="kt">of them kids</span></span><span id="bw" hidden><b id="b">0</b><span id="bt">of them babies</span></span><span><b id="s">2</b>seats, with the two of us</span></div>
     <form class="card" id="gate" hidden>
@@ -634,7 +634,8 @@ $('copy').onclick=async()=>{
 }
 </script>
 <style>
-.tabs{display:flex;gap:6px;margin-top:18px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.tabs a{display:inline-flex;align-items:center;min-height:46px;padding:0 10px;font-weight:600;color:inherit}
 .tabs button{min-height:46px;padding:0 18px;border-radius:23px;border:1.5px solid #2b3c6073;background:none;font-weight:600}
 .tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 body:not(.inv) #inv,body.inv :is(#list,.bar,.end,#add,.hero figure,.pic){display:none!important}
