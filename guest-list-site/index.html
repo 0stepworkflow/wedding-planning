@@ -414,6 +414,7 @@ $('add').onsubmit=async ev=>{
   $('f-name').focus({preventScroll:true});
   say((made.length===1?names[0]:made.length+' guests')+' added to '+WHO[side]+'’s side',()=>all(made.map(m=>[m.id,r=>r.delete()])))};
 
+addEventListener('toast',e=>say(...e.detail));
 addEventListener('edit-guest',e=>{const g=guests.find(x=>x.id===e.detail);if(g)openEdit(g)});
 function openEdit(g){
   editing=g;$('e-name').value=g.name;$('e-role').value=g.role;setAge('e',g.age);put($('dt'),g.name?'Edit guest':'Add a name');put($('ewarn'),g.name?'':label(g)+', '+g.group);
